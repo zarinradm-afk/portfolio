@@ -1,4 +1,4 @@
-:HL["/portfolio/mazr/_next/static/chunks/mazr-motion-02.css","style"]
+:HL["/portfolio/mazr/_next/static/chunks/mazr-motion-03.css","style"]
 :HC["/",""]
 4:[["children",{"s":"__PAGE__","h":160}]]
 3:[["children",{"s":{"n":"view","t":"oc","k":"work/marzieh-azizi","s":[]},"h":96,"c":"$Q4"}]]
