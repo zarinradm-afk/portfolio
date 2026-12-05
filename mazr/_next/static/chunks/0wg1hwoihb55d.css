@@ -4,3 +4,17 @@
 
 /* Keep scroll-animated links visible while they have keyboard focus. */
 .home .project-tags a:focus-visible,.home .work-heading a:focus-visible{animation:none;opacity:1;transform:none;translate:none}
+
+@media (max-width:720px) {
+  .home .work-heading { grid-template-rows: auto auto auto; }
+  .home .work-heading .work-title-scene h2 { top: 10svh; }
+  .project-collage { padding-block: 3svh 4svh; row-gap: 1rem; }
+}
+@supports (animation-timeline:view()) {
+  @media (max-width:720px) and (prefers-reduced-motion:no-preference) {
+    .hero-stage { height: 145svh; }
+    .project-collage a { animation-range: entry 5% cover 42%; }
+    .project-collage a:nth-child(odd) { --approach: 6vw; }
+    .project-collage a:nth-child(even) { --approach: -6vw; }
+  }
+}
