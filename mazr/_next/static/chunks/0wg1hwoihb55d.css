@@ -18,3 +18,20 @@
     .project-collage a:nth-child(even) { --approach: -6vw; }
   }
 }
+
+/* Keep the desktop hero pinned for two viewport heights, then bring in the work cards. */
+@supports (animation-timeline:view()) {
+  @media (min-width:721px) and (prefers-reduced-motion:no-preference) {
+    .hero-stage { height: 300svh; }
+    .home .hero:before { animation-range: contain 50% contain 100%; }
+    .home .wordmark-row:first-child span { animation-range: contain var(--start) contain 93%; }
+    .home .wordmark-row:first-child span:first-child { --start: 9%; }
+    .home .wordmark-row:first-child span:nth-child(2) { --start: 17%; }
+    .home .wordmark-row:first-child span:nth-child(3) { --start: 25%; }
+    .home .wordmark-row:first-child span:nth-child(4) { --start: 33%; }
+    .home .work-heading { grid-template-rows: auto auto auto; min-height: 0; }
+    .home .project-tags { padding-block: 1rem 1.5rem; }
+    .project-collage { padding-block: 4svh 6svh; }
+    .project-collage a { animation-range: entry 5% cover 48%; }
+  }
+}
