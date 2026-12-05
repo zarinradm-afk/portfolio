@@ -1,0 +1,5 @@
+:HL["/portfolio/mazr/_next/static/chunks/0wg1hwoihb55d.css","style"]
+:HC["/",""]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"(english)","h":112,"c":"$Q2"}]]
+0:{"b":"y7o_Ot5z-zxdJ5G-_eiJp","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
