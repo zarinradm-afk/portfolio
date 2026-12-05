@@ -8,7 +8,7 @@ function updateChapter() {
   const scrollRange = document.documentElement.scrollHeight - window.innerHeight;
   const atBottom = scrollRange > 0 && window.scrollY >= scrollRange - 2;
   const active = atBottom ? chapters.at(-1) : (
-    chapters.findLast(chapter => chapter.getBoundingClientRect().top <= readingLine) ?? chapters[0]
+    chapters.reduce((current, chapter) => chapter.getBoundingClientRect().top <= readingLine ? chapter : current, chapters[0])
   );
 
   document.querySelector('[data-portfolio]').dataset.activeChapter = active.id;
