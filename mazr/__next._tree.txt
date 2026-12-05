@@ -1,4 +1,4 @@
-:HL["/portfolio/mazr/_next/static/chunks/mazr-motion-01.css","style"]
+:HL["/portfolio/mazr/_next/static/chunks/mazr-motion-02.css","style"]
 :HC["/",""]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"(english)","h":112,"c":"$Q2"}]]
