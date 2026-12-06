@@ -1,6 +1,6 @@
 const progress = document.querySelector('.reading-progress');
 const chapters = Array.from(document.querySelectorAll('[data-chapter]'));
-const chapterLinks = document.querySelectorAll('nav a[href^="#"]');
+const chapterLinks = document.querySelectorAll('.masthead-chapters a');
 let scheduled = false;
 
 function updateChapter() {
@@ -10,8 +10,6 @@ function updateChapter() {
   const active = atBottom ? chapters.at(-1) : (
     chapters.reduce((current, chapter) => chapter.getBoundingClientRect().top <= readingLine ? chapter : current, chapters[0])
   );
-
-  document.querySelector('[data-portfolio]').dataset.activeChapter = active.id;
 
   for (const link of chapterLinks) {
     if (link.hash === '#' + active.id) {
