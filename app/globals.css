@@ -1068,31 +1068,31 @@ html[lang="en"] .design-decision h4 { font-family: var(--type-display); letter-s
   --mazr-night: #091d25;
   --mazr-mist: #dff5ed;
   --mazr-ice: #f1fcfa;
-  --mazr-mint: #95ffd1;
+  --mazr-lime: #c3ff48;
   --mazr-emerald: #12524b;
 }
 .home .hero {
   background:
-    radial-gradient(ellipse at var(--hero-light-x, 70%) var(--hero-light-y, 38%), #35e6ae55, transparent 48%),
-    linear-gradient(135deg, var(--mazr-deep), var(--mazr-blue) 47%, #146960);
+    radial-gradient(ellipse at var(--hero-light-x, 70%) var(--hero-light-y, 38%), #4e80ff70, transparent 48%),
+    linear-gradient(135deg, var(--mazr-deep), var(--mazr-blue) 53%, #152b75);
   color: var(--mazr-ice);
 }
 .home .hero::before { background: linear-gradient(transparent 8%, var(--mazr-emerald) 96%); }
 .hero-statement { color: var(--mazr-ice); }
 .hero-anchor {
-  background: var(--mazr-mint);
+  background: var(--mazr-lime);
   color: var(--mazr-night);
   box-shadow: .09em .1em 0 #051a25;
 }
-.hero-anchor:hover { background: #c1ffe3; }
+.hero-anchor:hover { background: #dbff8e; }
 .hero-anchor:focus-visible { outline-color: var(--mazr-ice); }
 .home .wordmark-row:first-child b {
-  color: var(--mazr-mint);
+  color: var(--mazr-lime);
   filter: drop-shadow(.025em .035em 0 #0c294b);
 }
 @supports (background-clip: text) {
   .home .wordmark-row:first-child b {
-    background: linear-gradient(155deg, #effff8 8%, var(--mazr-mint) 42%, #4bcdac 96%);
+    background: linear-gradient(155deg, #effff8 8%, var(--mazr-lime) 42%, #4bcdac 96%);
     background-clip: text;
     color: transparent;
   }
@@ -1100,7 +1100,7 @@ html[lang="en"] .design-decision h4 { font-family: var(--type-display); letter-s
 .home .wordmark-row-secondary span { color: #78dcb9; }
 .home .hero-footer .jump {
   padding: .55em .85em;
-  background: var(--mazr-mint);
+  background: var(--mazr-lime);
   color: var(--mazr-night);
   border-radius: .3rem;
 }
@@ -1120,6 +1120,79 @@ html[lang="en"] .design-decision h4 { font-family: var(--type-display); letter-s
 .masthead-chapters a:is(:hover, [aria-current="location"]) { text-decoration-color: #137859; }
 .motion-gallery-controls button:enabled:hover,
 .motion-gallery-index button:is(:hover, [aria-current="true"]) {
-  background: var(--mazr-mint);
+  background: var(--mazr-lime);
   color: var(--mazr-night);
+}
+
+.home .wordmark {
+  inset-block-start: 17%;
+  font-size: clamp(10rem, 34vw, 40rem);
+}
+.hero-statement {
+  inset: auto 1rem clamp(4.2rem, 9svh, 7rem);
+  max-inline-size: 43rem;
+  margin-inline: auto;
+  text-align: center;
+}
+html[lang="en"] .hero-statement { max-inline-size: 43rem; }
+.hero-statement h1 {
+  font-size: clamp(1.9rem, 3.7vw, 3.65rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.hero-statement p:last-child { margin-inline: auto; max-inline-size: 49ch; }
+.hero-statement .kicker { color: #dbe6ff; }
+.hero-anchor,
+.hero-anchor:hover {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--mazr-ice);
+  rotate: none;
+}
+[dir="rtl"] .hero-anchor { rotate: none; }
+.hero-anchor:hover { text-decoration: underline; text-underline-offset: .17em; }
+.hero-anchor-arrow { color: var(--mazr-lime); }
+.home .hero-footer .jump {
+  background: transparent;
+  border: 1px solid #e4ebff70;
+  color: var(--mazr-ice);
+  min-block-size: 44px;
+}
+.home .hero-footer .jump:hover { border-color: var(--mazr-ice); }
+.home .wordmark-row:first-child b {
+  color: color-mix(in srgb, #eaf0ff, var(--mazr-lime) var(--letter-highlight, 0%));
+  background: none;
+  transition: transform .32s cubic-bezier(.18,.75,.3,1), color .22s ease-out;
+}
+.hero-work-title { display: none; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-work-title {
+      position: absolute;
+      inset: 38% 5% auto;
+      z-index: 1;
+      display: block;
+      color: var(--mazr-lime);
+      text-align: center;
+      font-size: clamp(2.9rem, 12vw, 12rem);
+      font-weight: 800;
+      line-height: 1;
+      pointer-events: none;
+      animation: hero-work-title-in linear both;
+      animation-timeline: --hero-stage;
+      animation-range: contain 37% contain 100%;
+    }
+    html[lang="en"] .hero-work-title { font-family: var(--type-display); letter-spacing: -.07em; }
+  }
+}
+@keyframes hero-work-title-in {
+  0% { opacity: 0; transform: translateY(1.4rem) scale(.86); }
+  72%, 100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (max-width: 650px) {
+  .home .wordmark { inset-block-start: 34%; font-size: 42vw; }
+  .hero-statement { inset-block-end: clamp(5rem, 15svh, 7rem); }
+  .hero-statement h1, html[lang="ar"] .hero-statement h1 { font-size: clamp(1.65rem, 7.2vw, 2.65rem); }
+  .hero-statement p:last-child { max-inline-size: 37ch; }
 }

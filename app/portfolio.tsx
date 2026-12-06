@@ -42,8 +42,8 @@ export function Portfolio({ locale }: { locale: Locale }) {
           <div className="hero">
             <div className="wordmark" aria-hidden="true">
               <div className="wordmark-row">{Array.from("MAZR").map(letter => <span key={letter}><b>{letter}</b></span>)}</div>
-              <div className="wordmark-row wordmark-row-secondary">{Array.from("DESIGN").map(letter => <span key={letter}>{letter}</span>)}</div>
             </div>
+            <div className="hero-work-title" aria-hidden="true">{t.work}</div>
             <div className="hero-statement">
               <p className="kicker"><bdi>mazr</bdi> / {t.portfolio}</p>
               <h1>
