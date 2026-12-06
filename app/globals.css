@@ -1053,3 +1053,76 @@ html[lang="en"] .design-decision h4 { font-family: var(--type-display); letter-s
 @media (min-width: 651px) {
   .home .wordmark { inset-block-start: 37%; }
 }
+
+.hero-statement { z-index: 3; }
+.hero-statement h1 { text-wrap: initial; }
+.hero-anchor {
+  display: inline-flex;
+  position: relative;
+  align-items: baseline;
+  gap: .28em;
+  max-inline-size: 100%;
+  padding: .07em .25em .12em;
+  margin-block: .09em .12em;
+  background: #f6e54e;
+  color: #141d23;
+  box-shadow: .09em .1em 0 #141d23;
+  isolation: isolate;
+  rotate: -2deg;
+  text-decoration: none;
+  line-height: 1.06;
+}
+.hero-anchor:hover { background: #fff3a0; }
+.hero-anchor:focus-visible {
+  outline: 2px solid #141d23;
+  outline-offset: .14em;
+}
+.hero-anchor-arrow {
+  font: .78em/1 var(--type-interface);
+  display: inline-block;
+}
+[dir="rtl"] .hero-anchor { rotate: 2deg; }
+[dir="rtl"] .hero-anchor-arrow { scale: -1 1; }
+.hero-statement:focus-within { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-anchor { animation: hero-anchor-arrival .68s cubic-bezier(.16,.76,.32,1) both; }
+  .hero-anchor-arrow { transition: translate .24s ease; }
+  .hero-anchor:is(:hover, :focus-visible) .hero-anchor-arrow { translate: .12em .08em; }
+  [dir="rtl"] .hero-anchor:is(:hover, :focus-visible) .hero-anchor-arrow { translate: -.12em .08em; }
+}
+@keyframes hero-anchor-arrival {
+  from { opacity: .8; translate: 0 .24em; scale: .96; }
+}
+@media (max-width: 650px) {
+  .hero-anchor { gap: .2em; }
+  html[lang="ar"] .hero-statement h1 { font-size: clamp(1.7rem, 6.7vw, 2.8rem); }
+}
+.hero-anchor { align-items: center; }
+.hero-anchor-arrow {
+  position: relative;
+  inline-size: .73em;
+  block-size: .73em;
+  flex: 0 0 .73em;
+  rotate: 45deg;
+}
+.hero-anchor-arrow::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - .035em) 0 auto;
+  block-size: .07em;
+  background: currentColor;
+}
+.hero-anchor-arrow::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto auto;
+  inline-size: .36em;
+  block-size: .36em;
+  border-top: .07em solid;
+  border-right: .07em solid;
+  transform: translateY(-50%) rotate(45deg);
+}
+[dir="rtl"] .hero-anchor-arrow { direction: ltr; rotate: -45deg; }
+@media (min-width: 1000px) {
+  html[lang="en"] .hero-statement { max-inline-size: 41rem; }
+}

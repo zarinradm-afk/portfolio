@@ -50,7 +50,12 @@ export function Portfolio({ locale }: { locale: Locale }) {
             </div>
             <div className="hero-statement">
               <p className="kicker"><bdi>mazr</bdi> / {t.portfolio}</p>
-              <h1>{t.heroTitle}</h1>
+              <h1>
+                {t.heroTitle}{" "}
+                <a className="hero-anchor" href="#work">
+                  {t.heroAccent}<span className="hero-anchor-arrow" aria-hidden="true" />
+                </a>
+              </h1>
               <p>{t.heroLead}</p>
             </div>
             <div className="hero-footer">
