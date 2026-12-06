@@ -848,15 +848,73 @@ html[lang="ar"] .work-heading h2 { font-size: clamp(3.2rem, 15vw, 15rem); }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .hero-project-preview {
-      animation: preview-approach linear both;
+      animation: preview-handoff linear both;
       animation-timeline: --hero-stage;
-      animation-range: contain 35% contain 100%;
+      animation-range: contain 20% contain 47%;
       transform-origin: bottom right;
     }
     [dir="rtl"] .hero-project-preview { transform-origin: bottom left; }
   }
 }
-@keyframes preview-approach {
-  from { transform: scale(1); }
-  to { transform: scale(1.42); }
+@keyframes preview-handoff { to { opacity: 0; scale: .8; } }
+
+:root {
+  --type-display: "Bricolage Grotesque Variable", Arial, sans-serif;
+  --type-interface: "Geist Variable", Arial, sans-serif;
+}
+html[lang="en"] { font-family: var(--type-interface); }
+.home .wordmark, .mark { font-family: var(--type-display); }
+.home .wordmark { font-weight: 800; letter-spacing: -.09em; }
+.home .wordmark b { font-weight: inherit; }
+html[lang="en"] :is(.hero-footer h1, .work-heading h2, .featured-heading h3, .chapter-about h2, .case-intro h1) {
+  font-family: var(--type-display);
+  font-weight: 800;
+  letter-spacing: -.065em;
+  text-wrap: balance;
+}
+html[lang="en"] .work-heading h2 {
+  font-size: clamp(2.6rem, 13vw, 13rem);
+  line-height: .82;
+}
+html[lang="en"] .hero-footer h1 { font-size: clamp(1.2rem, 2.2vw, 2.3rem); }
+html[lang="en"] .languages { font-weight: 550; }
+.hero-work-frame { display: none; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-work-frame {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      z-index: 1;
+      display: block;
+      width: min(81vw, 1120px);
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      pointer-events: none;
+      transform-origin: center;
+      background: #101725;
+      box-shadow: 0 1.4rem 5rem #11182755;
+      animation: hero-project-handoff cubic-bezier(.25,.65,.3,1) both;
+      animation-timeline: --hero-stage;
+      animation-range: contain 18% contain 100%;
+      --frame-x: 39vw;
+    }
+    [dir="rtl"] .hero-work-frame { --frame-x: -39vw; }
+    .hero-work-frame img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+    .hero-work-frame > span {
+      position: absolute;
+      inset-inline-start: .8rem;
+      bottom: .8rem;
+      color: #fff;
+      background: #101725;
+      padding: .3rem .6rem;
+      font-size: clamp(.8rem, 1.15vw, 1.1rem);
+    }
+    .hero-top, .hero-footer { z-index: 2; }
+  }
+}
+@keyframes hero-project-handoff {
+  0% { opacity: 0; transform: translate(-50%, -50%) translate(var(--frame-x), 31svh) rotate(-8deg) scale(.16); }
+  24% { opacity: 1; }
+  76% { opacity: 1; transform: translate(-50%, -50%) translateY(3svh) rotate(-2deg) scale(.94); }
+  100% { opacity: 1; transform: translate(-50%, -50%) translateY(3svh) rotate(0) scale(1); }
 }

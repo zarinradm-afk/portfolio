@@ -46,6 +46,10 @@ export function Portfolio({ locale }: { locale: Locale }) {
               <a className="mark" href={pagePath(locale)}>mazr.</a>
               <LanguageMenu locale={locale} />
             </header>
+            <div className="hero-work-frame" aria-hidden="true">
+              <Screenshot index={0} caption="" priority />
+              <span>{t.project}</span>
+            </div>
             <div className="hero-footer">
               <h1><bdi>mazr</bdi> / {t.designer}</h1>
               <p>{heroCopy[locale]}</p>
