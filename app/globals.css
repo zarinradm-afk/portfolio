@@ -751,3 +751,68 @@ html[lang="ar"] .work-heading h2 { font-size: clamp(3.2rem, 15vw, 15rem); }
     transition: translate 220ms ease-out;
   }
 }
+
+.motion-signature {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  top: 13%;
+  left: 50%;
+  width: clamp(5rem, 11vw, 11rem);
+  aspect-ratio: 1;
+  transform: translate(-50%, 0) rotate(-17deg);
+  translate: var(--pointer-x, 0) var(--pointer-y, 0);
+}
+.motion-signature span {
+  position: absolute;
+  inset: 12%;
+  background: linear-gradient(122deg, #121b2b 15%, #455e80 72%, #ecf4ec);
+  clip-path: polygon(0 0, 100% 4%, 63% 100%, 34% 72%);
+}
+.motion-signature span:nth-child(2) { rotate: 90deg; }
+.motion-signature span:nth-child(3) { rotate: 180deg; }
+.motion-signature span:nth-child(4) { rotate: 270deg; }
+.motion-gallery { margin-block: clamp(1.5rem, 4vw, 4rem); }
+.motion-gallery-bar,
+.motion-gallery-controls { display: flex; align-items: center; gap: .75rem; }
+.motion-gallery-bar { justify-content: space-between; margin-block-end: 1rem; }
+.motion-gallery-bar h4 { font-size: 1rem; margin: 0; }
+.motion-gallery-controls button {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.motion-gallery-controls button:enabled:hover { background: #f6e54e; color: #202020; }
+.motion-gallery-controls button:disabled { opacity: .36; cursor: default; }
+.motion-gallery-controls span { font-variant-numeric: tabular-nums; min-inline-size: 3ch; text-align: center; }
+.motion-gallery-track {
+  list-style: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(78%, 64rem);
+  gap: clamp(.8rem, 2vw, 2rem);
+  margin: 0;
+  padding: .3rem 0 .75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-color: #f6e54e #323232;
+}
+.motion-gallery-track::after {
+  content: "";
+  inline-size: max(0px, calc((100vi * .91) - min(78vi * .91, 64rem) - 3rem));
+}
+.motion-gallery-track li { scroll-snap-align: start; min-inline-size: 0; }
+.motion-gallery-track a { display: block; outline-offset: -3px; }
+.motion-gallery-track a > span { display: flex; justify-content: space-between; padding-block: .7rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .motion-signature { animation: signature-entry .8s cubic-bezier(.18,.7,.2,1) both; transition: translate .22s ease-out; }
+  .motion-gallery-track img { transition: filter .25s ease-out; }
+  .motion-gallery-track a:hover img { filter: brightness(1.08); }
+}
+@keyframes signature-entry {
+  from { opacity: 0; transform: translate(-50%, -1.5rem) rotate(-65deg) scale(.65); }
+}

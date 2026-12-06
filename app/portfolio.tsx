@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ProjectGallery } from "./project-gallery";
 import { heroCopy } from "./metadata";
 import Script from "next/script";
 import { copy, languageNames, languages, pagePath, screenshots, type Locale } from "./content";
@@ -37,6 +38,9 @@ export function Portfolio({ locale }: { locale: Locale }) {
       <main>
         <section className="hero-stage" id="intro" data-chapter>
           <div className="hero">
+            <div className="motion-signature" aria-hidden="true">
+              <span /><span /><span /><span />
+            </div>
             <div className="wordmark" aria-hidden="true">
               <div className="wordmark-row">{Array.from("MAZR").map(letter => <span key={letter}>{letter}</span>)}</div>
               <div className="wordmark-row wordmark-row-secondary">{Array.from("DESIGN").map(letter => <span key={letter}>{letter}</span>)}</div>
@@ -76,14 +80,7 @@ export function Portfolio({ locale }: { locale: Locale }) {
               <div><p className="kicker">{t.role}</p><h3 id="featured-title">{t.project}</h3></div>
               <p>{t.summary}</p>
             </header>
-            <div className="wrap project-editorial">
-              {screenshots.slice(0, 2).map(({ id }, index) => (
-                <figure className={"shot " + (index === 0 ? "shot-home" : "shot-service")} key={id}>
-                  <a href={project + "#" + id}><Screenshot index={index} caption={t.views[index]} /></a>
-                  <figcaption>{t.views[index]}</figcaption>
-                </figure>
-              ))}
-            </div>
+            <ProjectGallery locale={locale} />
             <div className="wrap project-link"><a className="pill" href={project}>{t.caseStudy} ↗</a></div>
           </article>
         </section>
