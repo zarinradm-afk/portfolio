@@ -13,7 +13,7 @@ function resetHero() {
   hero.style.removeProperty('--hero-light-x');
   hero.style.removeProperty('--hero-light-y');
   for (const letter of letters) {
-    for (const property of ['--letter-x', '--letter-y', '--letter-tilt', '--letter-scale', '--letter-image-x', '--letter-image-y']) {
+    for (const property of ['--letter-x', '--letter-y', '--letter-tilt', '--letter-scale']) {
       letter.style.removeProperty(property);
     }
   }
@@ -38,8 +38,6 @@ function updatePointer() {
     letter.style.setProperty('--letter-y', ((y - .5) * 44 * influence) + 'px');
     letter.style.setProperty('--letter-tilt', (distance * 32 * influence) + 'deg');
     letter.style.setProperty('--letter-scale', String(1 + .16 * influence));
-    letter.style.setProperty('--letter-image-x', (distance * 30) + '%');
-    letter.style.setProperty('--letter-image-y', ((y - .5) * 45) + '%');
   });
 }
 

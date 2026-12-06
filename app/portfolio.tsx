@@ -41,12 +41,8 @@ export function Portfolio({ locale }: { locale: Locale }) {
         <section className="hero-stage" id="intro" data-chapter>
           <div className="hero">
             <div className="wordmark" aria-hidden="true">
-              <div className="wordmark-row">{Array.from("MAZR").map(letter => <span key={letter}><b data-letter={letter}>{letter}</b></span>)}</div>
+              <div className="wordmark-row">{Array.from("MAZR").map(letter => <span key={letter}><b>{letter}</b></span>)}</div>
               <div className="wordmark-row wordmark-row-secondary">{Array.from("DESIGN").map(letter => <span key={letter}>{letter}</span>)}</div>
-            </div>
-            <div className="hero-work-frame" aria-hidden="true">
-              <Screenshot index={0} caption="" priority />
-              <span>{t.project}</span>
             </div>
             <div className="hero-statement">
               <p className="kicker"><bdi>mazr</bdi> / {t.portfolio}</p>
@@ -59,7 +55,7 @@ export function Portfolio({ locale }: { locale: Locale }) {
               <p>{t.heroLead}</p>
             </div>
             <div className="hero-footer">
-              <a className="jump" href="#work"><span className="hero-project-preview" aria-hidden="true"><Screenshot index={0} caption="" priority /></span>{t.work} <span aria-hidden="true">↓</span></a>
+              <a className="jump" href="#work">{t.work} <span aria-hidden="true">↓</span></a>
             </div>
           </div>
         </section>
