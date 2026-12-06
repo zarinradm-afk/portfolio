@@ -73,7 +73,7 @@ export function ProjectGallery({ locale }: { locale: Locale }) {
       <ul className="motion-gallery-track" id={trackId} ref={track} tabIndex={0}
         aria-labelledby={titleId} onScroll={updateActive} onKeyDown={onGalleryKeyDown}>
         {screenshots.map(({ id, file }, index) => (
-          <li key={id}>
+          <li key={id} data-gallery-active={active === index ? "" : undefined}>
             <a href={pagePath(locale, true) + "#" + id}>
               <Image src={(process.env.NEXT_PUBLIC_BASE_PATH || "") + "/assets/" + file + ".webp"}
                 alt="" width={1440} height={950} loading="lazy" />

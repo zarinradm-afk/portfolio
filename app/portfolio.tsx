@@ -79,7 +79,11 @@ export function Portfolio({ locale }: { locale: Locale }) {
           </article>
         </section>
         <section className="about chapter-about" id="about" data-chapter>
-          <div className="wrap"><h2>{t.about} <bdi>mazr</bdi></h2><p>{t.aboutText}</p></div>
+          <div className="about-wordmark" aria-hidden="true">MAZR</div>
+          <div className="wrap about-content">
+            <h2>{t.about} <bdi>mazr</bdi></h2>
+            <p>{t.aboutText}</p>
+          </div>
         </section>
       </main>
       <footer className="bar wrap">
