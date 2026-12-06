@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { copy, pagePath, screenshots, type Locale } from "./content";
 
 const labels = {
@@ -48,6 +48,16 @@ export function ProjectGallery({ locale }: { locale: Locale }) {
     });
   }
 
+  function onGalleryKeyDown(event: KeyboardEvent<HTMLUListElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const step = (event.key === "ArrowRight") !== rtl ? 1 : -1;
+    const target = active + step;
+    if (target < 0 || target >= screenshots.length) return;
+    event.preventDefault();
+    goTo(target);
+  }
+
   return (
     <section className="motion-gallery wrap" aria-labelledby={titleId}>
       <div className="motion-gallery-bar">
@@ -60,7 +70,8 @@ export function ProjectGallery({ locale }: { locale: Locale }) {
             aria-label={t.next} aria-controls={trackId}>{rtl ? "←" : "→"}</button>
         </div>
       </div>
-      <ul className="motion-gallery-track" id={trackId} ref={track} onScroll={updateActive}>
+      <ul className="motion-gallery-track" id={trackId} ref={track} tabIndex={0}
+        aria-labelledby={titleId} onScroll={updateActive} onKeyDown={onGalleryKeyDown}>
         {screenshots.map(({ id, file }, index) => (
           <li key={id}>
             <a href={pagePath(locale, true) + "#" + id}>
@@ -71,6 +82,14 @@ export function ProjectGallery({ locale }: { locale: Locale }) {
           </li>
         ))}
       </ul>
+      <div className="motion-gallery-index" role="group" aria-labelledby={titleId}>
+        {screenshots.map(({ id }, index) => (
+          <button key={id} type="button" aria-controls={trackId}
+            aria-current={active === index ? "true" : undefined} onClick={() => goTo(index)}>
+            {copy[locale].views[index]}
+          </button>
+        ))}
+      </div>
     </section>
   );
 }

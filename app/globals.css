@@ -816,3 +816,58 @@ html[lang="ar"] .work-heading h2 { font-size: clamp(3.2rem, 15vw, 15rem); }
 @keyframes signature-entry {
   from { opacity: 0; transform: translate(-50%, -1.5rem) rotate(-65deg) scale(.65); }
 }
+
+.motion-signature::before,
+.motion-signature::after {
+  content: "";
+  position: absolute;
+  border: 1px solid #20202065;
+  inset: -14%;
+  border-radius: 50%;
+}
+.motion-signature::after {
+  inset: -27%;
+  border-color: #20202035;
+  border-style: dashed;
+}
+.motion-signature span {
+  background: linear-gradient(125deg, #1d2730 5%, #263c55 52%, #77afd8 84%, #f6e54e);
+}
+.motion-gallery-track {
+  --gallery-slide: min(78%, 64rem);
+  --gallery-gap: clamp(.8rem, 2vw, 2rem);
+  display: flex;
+  gap: var(--gallery-gap);
+}
+.motion-gallery-track li { flex: 0 0 var(--gallery-slide); }
+.motion-gallery-track::after {
+  flex: 0 0 max(0px, calc(100% - var(--gallery-slide) - var(--gallery-gap)));
+}
+.motion-gallery-track:focus-visible { outline: 2px solid #f6e54e; outline-offset: 4px; }
+.motion-gallery-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .65rem;
+  margin-block-start: .65rem;
+}
+.motion-gallery-index button {
+  min-block-size: 44px;
+  padding: .45rem .8rem;
+  font: inherit;
+  font-size: .88rem;
+  color: inherit;
+  background: transparent;
+  border: 1px solid #f6e54e55;
+  border-radius: 2rem;
+  cursor: pointer;
+}
+.motion-gallery-index button:hover,
+.motion-gallery-index button[aria-current="true"] { background: #f6e54e; color: #202020; }
+.motion-gallery :is(button, a):focus-visible {
+  outline: 2px solid #f6e54e;
+  outline-offset: 3px;
+}
+@media (max-width: 520px) {
+  .motion-gallery-track { --gallery-slide: 88%; }
+  .motion-signature { top: 17%; }
+}
