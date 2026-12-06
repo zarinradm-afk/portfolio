@@ -1,0 +1,34 @@
+.home .hero-footer .jump {
+  position: relative;
+  font-weight: 700;
+}
+.home .hero-footer p {
+  max-inline-size: 32ch;
+  font-size: clamp(.9rem, 1.15vw, 1.1rem);
+  line-height: 1.45;
+}
+.home .hero-footer .jump::before {
+  content: "";
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: calc(100% + .55rem);
+  inline-size: clamp(7rem, 14vw, 14rem);
+  aspect-ratio: 16 / 10;
+  background: #202020 url("assets/azizi.webp") center top / cover;
+  border: 2px solid #171911;
+  box-shadow: .2rem .25rem 0 #171911;
+}
+@media (max-width: 520px) {
+  .home .hero-footer { row-gap: .3rem; }
+  .home .hero-footer p { max-inline-size: 25ch; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .home .hero .wordmark-row:first-child span {
+    scale: var(--pointer-scale, 1);
+    transition: scale 200ms ease-out;
+  }
+  .home .hero .wordmark-row:first-child {
+    translate: var(--pointer-x, 0px) var(--pointer-y, 0px);
+    transition: translate 220ms ease-out;
+  }
+}
