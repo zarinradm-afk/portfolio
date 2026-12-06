@@ -10,8 +10,10 @@ function resetHero() {
   pointer = null;
   hero.style.removeProperty('--pointer-x');
   hero.style.removeProperty('--pointer-y');
+  hero.style.removeProperty('--hero-light-x');
+  hero.style.removeProperty('--hero-light-y');
   for (const letter of letters) {
-    for (const property of ['--letter-x', '--letter-y', '--letter-tilt', '--letter-scale']) {
+    for (const property of ['--letter-x', '--letter-y', '--letter-tilt', '--letter-scale', '--letter-image-x', '--letter-image-y']) {
       letter.style.removeProperty(property);
     }
   }
@@ -25,6 +27,8 @@ function updatePointer() {
   const y = (pointer.clientY - bounds.top) / bounds.height;
   hero.style.setProperty('--pointer-x', ((x - .5) * 112) + 'px');
   hero.style.setProperty('--pointer-y', ((y - .5) * 68) + 'px');
+  hero.style.setProperty('--hero-light-x', (x * 100) + '%');
+  hero.style.setProperty('--hero-light-y', (y * 100) + '%');
 
   letters.forEach((letter, index) => {
     const center = (index + .5) / letters.length;
@@ -34,6 +38,8 @@ function updatePointer() {
     letter.style.setProperty('--letter-y', ((y - .5) * 44 * influence) + 'px');
     letter.style.setProperty('--letter-tilt', (distance * 32 * influence) + 'deg');
     letter.style.setProperty('--letter-scale', String(1 + .16 * influence));
+    letter.style.setProperty('--letter-image-x', (distance * 30) + '%');
+    letter.style.setProperty('--letter-image-y', ((y - .5) * 45) + '%');
   });
 }
 

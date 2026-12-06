@@ -1126,3 +1126,68 @@ html[lang="en"] .design-decision h4 { font-family: var(--type-display); letter-s
 @media (min-width: 1000px) {
   html[lang="en"] .hero-statement { max-inline-size: 41rem; }
 }
+
+/* The first project is visible through the MAZR lettering before the reveal. */
+@property --project-ink-opening {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@supports (background-clip: text) {
+  .home .wordmark-row:first-child b {
+    display: block;
+    position: relative;
+  }
+  .home .wordmark-row:first-child > span { --image-crop: 50%; }
+  .home .wordmark-row:first-child > span:nth-child(1) { --image-crop: 12%; }
+  .home .wordmark-row:first-child > span:nth-child(2) { --image-crop: 34%; }
+  .home .wordmark-row:first-child > span:nth-child(3) { --image-crop: 62%; }
+  .home .wordmark-row:first-child > span:nth-child(4) { --image-crop: 92%; }
+  .home .wordmark-row:first-child b::after {
+    content: attr(data-letter);
+    position: absolute;
+    inset: 0;
+    color: transparent;
+    background-image: url("../public/assets/azizi.webp");
+    background-repeat: no-repeat;
+    background-size: auto 115%;
+    background-position:
+      calc(var(--image-crop) + var(--letter-image-x, 0%))
+      calc(46% + var(--letter-image-y, 0%));
+    background-clip: text;
+    mask-image: linear-gradient(164deg,
+      transparent calc(13% - var(--project-ink-opening, 0%)),
+      #000 calc(29% - var(--project-ink-opening, 0%)) calc(67% + var(--project-ink-opening, 0%)),
+      transparent calc(86% + var(--project-ink-opening, 0%)));
+
+    pointer-events: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .home .wordmark-row:first-child b::after {
+      animation: letter-image-open linear both;
+      animation-timeline: --hero-stage;
+      animation-range: contain 0% contain 55%;
+    }
+    .hero-work-frame img {
+      animation: project-image-open linear both;
+      animation-timeline: --hero-stage;
+      animation-range: contain 21% contain 77%;
+    }
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .home .hero {
+    background:
+      radial-gradient(ellipse at var(--hero-light-x, 50%) var(--hero-light-y, 26%), #edfaff65, #edfaff00 44%),
+      linear-gradient(180deg, #77afd8, #f6e54e);
+  }
+}
+@keyframes letter-image-open {
+  to { --project-ink-opening: 35%; }
+}
+@keyframes project-image-open {
+  from { clip-path: inset(19% 30% 19% 30%); }
+  to { clip-path: inset(0); }
+}

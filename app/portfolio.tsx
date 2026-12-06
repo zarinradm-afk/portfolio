@@ -41,7 +41,7 @@ export function Portfolio({ locale }: { locale: Locale }) {
         <section className="hero-stage" id="intro" data-chapter>
           <div className="hero">
             <div className="wordmark" aria-hidden="true">
-              <div className="wordmark-row">{Array.from("MAZR").map(letter => <span key={letter}><b>{letter}</b></span>)}</div>
+              <div className="wordmark-row">{Array.from("MAZR").map(letter => <span key={letter}><b data-letter={letter}>{letter}</b></span>)}</div>
               <div className="wordmark-row wordmark-row-secondary">{Array.from("DESIGN").map(letter => <span key={letter}>{letter}</span>)}</div>
             </div>
             <div className="hero-work-frame" aria-hidden="true">
