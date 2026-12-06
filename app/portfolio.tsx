@@ -38,11 +38,8 @@ export function Portfolio({ locale }: { locale: Locale }) {
       <main>
         <section className="hero-stage" id="intro" data-chapter>
           <div className="hero">
-            <div className="motion-signature" aria-hidden="true">
-              <span /><span /><span /><span />
-            </div>
             <div className="wordmark" aria-hidden="true">
-              <div className="wordmark-row">{Array.from("MAZR").map(letter => <span key={letter}>{letter}</span>)}</div>
+              <div className="wordmark-row">{Array.from("MAZR").map(letter => <span key={letter}><b>{letter}</b></span>)}</div>
               <div className="wordmark-row wordmark-row-secondary">{Array.from("DESIGN").map(letter => <span key={letter}>{letter}</span>)}</div>
             </div>
             <header className="hero-top">
