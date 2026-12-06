@@ -171,27 +171,20 @@ footer.bar { border-bottom: 0; border-top: 1px solid var(--line); }
   inset: 45% 0 0;
   background: linear-gradient(transparent 30%, #f6e54e 95%);
 }
-.hero-top, .hero-footer, .chapter-menu {
+
+.hero-footer {
   position: absolute;
   inset-inline: clamp(1.2rem, 4vw, 4rem);
+  inset-block-end: 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
 }
-.hero-top { inset-block-start: 1.5rem; }
-.hero-footer { inset-block-end: 1.5rem; }
-.hero-top p, .hero-footer p { font-size: .88rem; }
+.hero-footer p { font-size: .88rem; }
 .hero-footer h1 { font-size: clamp(1.05rem, 2vw, 1.6rem); }
 .home .jump { border: 0; padding: 0; gap: .65rem; }
-.chapter-menu {
-  inset-block-start: 50%;
-  justify-content: flex-start;
-  flex-wrap: wrap;
-  gap: clamp(1rem, 4vw, 4rem);
-  font-size: clamp(.85rem, 1vw, 1rem);
-  font-weight: 600;
-}
+
 .home .project-image { top: 2rem; }
 @media (max-width: 620px) {
   .home .wordmark {
@@ -352,22 +345,7 @@ footer.bar { border-bottom: 0; border-top: 1px solid var(--line); }
   to { translate: 0 0; opacity: 1; }
 }
 
-.portfolio-mark {
-  position: fixed;
-  z-index: 4;
-  inset-inline-end: 0;
-  inset-block-start: 48%;
-  writing-mode: vertical-rl;
-  padding: .8rem .45rem;
-  color: #f6e54e;
-  background: #202020;
-  font-size: 1rem;
-  letter-spacing: 0;
-  visibility: hidden;
-}
-.home:is([data-active-chapter="work"], [data-active-chapter="about"]) .portfolio-mark {
-  visibility: visible;
-}
+
 .home .work-heading {
   min-height: 72svh;
 }
@@ -392,7 +370,7 @@ footer.bar { border-bottom: 0; border-top: 1px solid var(--line); }
 @media (max-width: 720px) {
   .featured-heading { grid-template-columns: 1fr; }
   .home .work-heading { min-height: 58svh; }
-  .portfolio-mark { inset-block-start: auto; inset-block-end: 0; writing-mode: horizontal-tb; }
+
 }
 
 /* The introductory lettering moves as a single sheet behind the navigation. */
@@ -418,26 +396,9 @@ footer.bar { border-bottom: 0; border-top: 1px solid var(--line); }
 .home .hero::before {
   background: linear-gradient(transparent 0%, #f6e54e 94%);
 }
-.chapter-menu {
-  position: fixed;
-  z-index: 4;
-  inset-inline: auto 5%;
-  inset-block-start: 48%;
-  direction: ltr;
-  gap: clamp(.5rem, 2vw, 2rem);
-  color: #202020;
-  background: #f6e54e;
-  padding: .45rem .7rem;
-  font-size: .78rem;
-}
-.home[data-active-chapter="intro"] .chapter-menu { background: transparent; }
-.portfolio-mark {
-  visibility: visible;
-  inset-inline:  auto 0;
-  inset-block-start: 41%;
-  color: #fff;
-  background: #000;
-}
+
+
+
 .home .work-opening {
   min-height: 0;
   display: flex;
@@ -481,8 +442,8 @@ footer.bar { border-bottom: 0; border-top: 1px solid var(--line); }
   .home .wordmark { inset: 21% -9% auto; font-size: 44vw; padding: 0; }
   .home .wordmark-row span { width: auto; }
   .home .wordmark-row-secondary { margin-block-start: .35em; }
-  .portfolio-mark { inset-block-start: 39%; inset-block-end: auto; writing-mode: vertical-rl; }
-  .chapter-menu { inset-inline-end: 7%; }
+
+
   .project-tags { grid-template-columns: repeat(2, 1fr); }
   .home .work-heading { grid-template-rows: minmax(50svh, 1fr) auto minmax(65svh, 1fr); }
   .home .work-opening { min-height: 0; }
@@ -492,19 +453,8 @@ footer.bar { border-bottom: 0; border-top: 1px solid var(--line); }
   .home .work-heading { grid-template-rows: auto; }
 }
 
-.home .portfolio-mark {
-  inset: 41% 0 auto auto;
-  width: auto;
-  height: max-content;
-}
-.home .chapter-menu {
-  inset: 48% auto auto 5%;
-}
-.home[data-active-chapter="work"] .chapter-menu,
-.home[data-active-chapter="about"] .chapter-menu {
-  position: absolute;
-  visibility: hidden;
-}
+
+
 .home .wordmark {
   inset-block-start: 29%;
 }
@@ -641,13 +591,13 @@ html[lang="ar"] { font-family: "Noto Naskh Arabic Variable", Tahoma, sans-serif;
   font-size: .875rem;
 }
 .languages a[aria-current="page"] { text-decoration: underline; text-underline-offset: .28em; }
-.hero-top { align-items: start; }
+
 .featured-project { overflow: clip; }
 html[lang="en"] .work-heading h2 { font-size: clamp(3rem, 12vw, 12rem); }
 html[lang="ar"] .work-heading h2 { font-size: clamp(3.2rem, 15vw, 15rem); }
 @media (max-width: 520px) {
   .bar { flex-wrap: wrap; padding-block: .65rem; gap: .4rem 1rem; }
-  .chapter-menu { max-inline-size: 82%; }
+
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -909,7 +859,7 @@ html[lang="en"] .languages { font-weight: 550; }
       padding: .3rem .6rem;
       font-size: clamp(.8rem, 1.15vw, 1.1rem);
     }
-    .hero-top, .hero-footer { z-index: 2; }
+    .hero-footer { z-index: 2; }
   }
 }
 @keyframes hero-project-handoff {
@@ -917,4 +867,96 @@ html[lang="en"] .languages { font-weight: 550; }
   24% { opacity: 1; }
   76% { opacity: 1; transform: translate(-50%, -50%) translateY(3svh) rotate(-2deg) scale(.94); }
   100% { opacity: 1; transform: translate(-50%, -50%) translateY(3svh) rotate(0) scale(1); }
+}
+
+:root {
+  --type-small: clamp(.875rem, .81rem + .19vw, 1rem);
+  --type-body: clamp(1rem, .91rem + .32vw, 1.25rem);
+  --type-lead: clamp(1.16rem, .96rem + .72vw, 1.65rem);
+  --masthead-space: clamp(1rem, 3.8vw, 3.5rem);
+}
+.home .site-masthead {
+  position: fixed;
+  inset: .7rem var(--masthead-space) auto;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: clamp(.5rem, 1.7vw, 1.7rem);
+  padding: .35rem clamp(.8rem, 1.5vw, 1.45rem);
+  border: 1px solid #20202033;
+  background: #f7f5ea;
+  color: #202020;
+  border-radius: .55rem;
+}
+.site-masthead .mark { justify-self: start; font-size: clamp(1.6rem, 2.4vw, 2.4rem); }
+.site-masthead .languages { justify-self: end; }
+.masthead-chapters, .site-masthead .languages {
+  display: flex;
+  align-items: center;
+  gap: clamp(.12rem, 1.25vw, 1.25rem);
+}
+.masthead-chapters a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: .55rem;
+  font-size: var(--type-small);
+  font-weight: 650;
+  white-space: nowrap;
+  text-decoration: none;
+  border-radius: .3rem;
+}
+.masthead-chapters a:is(:hover, [aria-current="location"]) {
+  background: #f6e54e;
+  color: #202020;
+  text-decoration: none;
+}
+.site-masthead :is(.languages a, .mark) { display: inline-flex; align-items: center; min-block-size: 44px; }
+.home [data-chapter]:not(#intro), #featured-project { scroll-margin-block-start: 5.5rem; }
+.home .reading-progress { z-index: 11; }
+.home :is(.work-heading, .featured-heading, .chapter-about) p:not(.kicker),
+.case :is(.case-intro, .about) p:not(.kicker) {
+  font-size: var(--type-lead);
+  line-height: 1.58;
+  text-wrap: pretty;
+}
+.home .hero-footer p {
+  font-size: var(--type-body);
+  line-height: 1.48;
+}
+:is(.kicker, .languages, .shot figcaption, .motion-gallery-index button, .hero-work-frame > span) {
+  font-size: var(--type-small);
+  line-height: 1.45;
+}
+:is(.pill, .jump, .motion-gallery-track a > span, .bar > a:not(.mark)) {
+  font-size: var(--type-body);
+  line-height: 1.35;
+  font-weight: 600;
+}
+.motion-gallery-bar h4 { font-size: var(--type-lead); line-height: 1.2; }
+.motion-gallery-controls { font-size: var(--type-small); }
+.home .project-tags a { font-size: var(--type-small); font-weight: 600; }
+html[lang="en"] :is(.kicker, .motion-gallery-bar h4, .motion-gallery-controls > span, .shot figcaption) {
+  letter-spacing: .035em;
+}
+html[lang="en"] :is(.featured-heading, .chapter-about, .case-intro, .case .about) h2 {
+  line-height: .96;
+}
+html[lang="en"] .featured-heading h3,
+html[lang="en"] .case-intro h1 { line-height: 1; }
+html[dir="rtl"] :is(.kicker, .masthead-chapters, .shot figcaption, .motion-gallery-index) { letter-spacing: normal; }
+@media (max-width: 650px) {
+  .home .site-masthead {
+    inset: .5rem .65rem auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 .6rem;
+    padding: .2rem .65rem;
+  }
+  .site-masthead .mark { grid-area: 1 / 1; }
+  .site-masthead .languages { grid-area: 1 / 2; gap: .55rem; }
+  .masthead-chapters { grid-area: 2 / 1 / 3 / -1; }
+  .masthead-chapters a { flex: 1; justify-content: center; padding-inline: .2rem; }
+  .home [data-chapter]:not(#intro), #featured-project { scroll-margin-block-start: 7rem; }
+  .hero-footer p { max-inline-size: 27ch; }
 }

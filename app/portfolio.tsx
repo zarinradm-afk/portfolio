@@ -29,12 +29,15 @@ export function Portfolio({ locale }: { locale: Locale }) {
       <Script src={(process.env.NEXT_PUBLIC_BASE_PATH || "") + "/scroll.js"} strategy="afterInteractive" />
       <Script src={(process.env.NEXT_PUBLIC_BASE_PATH || "") + "/hero.js"} strategy="afterInteractive" />
       <div className="reading-progress" aria-hidden="true" />
-      <a className="portfolio-mark mark" href="#intro" aria-label={t.top}>mazr.</a>
-      <nav className="chapter-menu" aria-label={t.chapters}>
-        <a href="#intro" aria-current="location">/ {t.intro}</a>
-        <a href="#work">/ {t.work}</a>
-        <a href="#about">/ {t.about}</a>
-      </nav>
+      <header className="site-masthead">
+        <a className="mark" href="#intro" aria-label="mazr">mazr.</a>
+        <nav className="masthead-chapters" aria-label={t.chapters}>
+          <a href="#intro" aria-current="location">{t.intro}</a>
+          <a href="#work">{t.work}</a>
+          <a href="#about">{t.about}</a>
+        </nav>
+        <LanguageMenu locale={locale} />
+      </header>
       <main>
         <section className="hero-stage" id="intro" data-chapter>
           <div className="hero">
@@ -42,10 +45,6 @@ export function Portfolio({ locale }: { locale: Locale }) {
               <div className="wordmark-row">{Array.from("MAZR").map(letter => <span key={letter}><b>{letter}</b></span>)}</div>
               <div className="wordmark-row wordmark-row-secondary">{Array.from("DESIGN").map(letter => <span key={letter}>{letter}</span>)}</div>
             </div>
-            <header className="hero-top">
-              <a className="mark" href={pagePath(locale)}>mazr.</a>
-              <LanguageMenu locale={locale} />
-            </header>
             <div className="hero-work-frame" aria-hidden="true">
               <Screenshot index={0} caption="" priority />
               <span>{t.project}</span>
