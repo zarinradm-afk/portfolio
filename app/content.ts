@@ -9,6 +9,10 @@ export const languageNames: Record<Locale, string> = {
 
 export const copy = {
   en: {
+    heroTitle: "Websites with a clear next step.",
+    heroLead: "I design websites that help people find what matters and know where to go next.",
+    designChoice: "Give each service its own page.",
+    designWhy: "Visitors can go straight to property, banking, contracts, or family law. Each page gives its topic room to be explained.",
     portfolio: "Web design portfolio",
     designer: "Web designer",
     intro: "Intro",
@@ -30,6 +34,10 @@ export const copy = {
     chapters: "Page chapters",
   },
   fa: {
+    heroTitle: "وب‌سایت‌هایی با مسیر روشن",
+    heroLead: "وب‌سایت‌هایی طراحی می‌کنم که پیدا کردن اطلاعات و برداشتن قدم بعدی را آسان‌تر می‌کنند.",
+    designChoice: "هر خدمت، یک صفحهٔ جدا",
+    designWhy: "مخاطب می‌تواند مستقیم به خدمات ملکی، بانکی، پیمانکاری یا خانواده برسد. هر صفحه هم فضای کافی برای توضیح موضوع خودش دارد.",
     portfolio: "پورتفولیوی طراحی وب",
     designer: "طراح وب",
     intro: "معرفی",
@@ -51,6 +59,10 @@ export const copy = {
     chapters: "فصل‌های صفحه",
   },
   ar: {
+    heroTitle: "مواقع تجعل الخطوة التالية واضحة",
+    heroLead: "أصمّم مواقع تساعد الزوّار على العثور على ما يهمّهم ومعرفة الخطوة التالية.",
+    designChoice: "صفحة مستقلة لكل خدمة",
+    designWhy: "يمكن للزائر الوصول مباشرةً إلى خدمات العقارات أو المصارف أو العقود أو الأسرة. وتمنح كل صفحة موضوعها مساحة للشرح.",
     portfolio: "ملف أعمال تصميم الويب",
     designer: "تصميم الويب",
     intro: "المقدمة",

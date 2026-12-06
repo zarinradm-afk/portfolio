@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { ProjectGallery } from "./project-gallery";
-import { heroCopy } from "./metadata";
 import Script from "next/script";
 import { copy, languageNames, languages, pagePath, screenshots, type Locale } from "./content";
 
@@ -49,9 +48,12 @@ export function Portfolio({ locale }: { locale: Locale }) {
               <Screenshot index={0} caption="" priority />
               <span>{t.project}</span>
             </div>
+            <div className="hero-statement">
+              <p className="kicker"><bdi>mazr</bdi> / {t.portfolio}</p>
+              <h1>{t.heroTitle}</h1>
+              <p>{t.heroLead}</p>
+            </div>
             <div className="hero-footer">
-              <h1><bdi>mazr</bdi> / {t.designer}</h1>
-              <p>{heroCopy[locale]}</p>
               <a className="jump" href="#work"><span className="hero-project-preview" aria-hidden="true"><Screenshot index={0} caption="" priority /></span>{t.work} <span aria-hidden="true">↓</span></a>
             </div>
           </div>
@@ -59,20 +61,7 @@ export function Portfolio({ locale }: { locale: Locale }) {
         <section className="work" id="work" aria-labelledby="work-title" data-chapter>
           <div className="work-opening">
             <div className="wrap work-heading">
-              <div className="project-tags">
-                {screenshots.map(({ id }, index) => <a key={id} href={project + "#" + id}>{t.views[index]}</a>)}
-                <a href="#featured-project">{t.caseStudy}</a>
-                <a href="#about">{t.about}</a>
-              </div>
-              <p>{t.workIntro}</p>
-              <div className="work-title-scene">
-                <h2 id="work-title">{t.work}</h2>
-                <div className="project-collage">
-                  {screenshots.map(({ id }, index) => (
-                    <a key={id} href={project + "#" + id}><Screenshot index={index} caption={t.views[index] + " — " + t.project} /></a>
-                  ))}
-                </div>
-              </div>
+              <h2 id="work-title">{t.work}</h2>
             </div>
           </div>
           <article className="featured-project" id="featured-project" aria-labelledby="featured-title">
@@ -80,6 +69,10 @@ export function Portfolio({ locale }: { locale: Locale }) {
               <div><p className="kicker">{t.role}</p><h3 id="featured-title">{t.project}</h3></div>
               <p>{t.summary}</p>
             </header>
+            <div className="wrap design-decision">
+              <h4>{t.designChoice}</h4>
+              <p>{t.designWhy}</p>
+            </div>
             <ProjectGallery locale={locale} />
             <div className="wrap project-link"><a className="pill" href={project}>{t.caseStudy} ↗</a></div>
           </article>
