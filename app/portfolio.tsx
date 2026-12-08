@@ -15,6 +15,17 @@ function LanguageMenu({ locale, project = false }: { locale: Locale; project?: b
   );
 }
 
+function ProjectFacts({ locale }: { locale: Locale }) {
+  const t = copy[locale];
+  return (
+    <dl className="project-facts">
+      <div><dt>{t.clientLabel}</dt><dd>{t.client}</dd></div>
+      <div><dt>{t.myRoleLabel}</dt><dd>{t.myRole}</dd></div>
+      <div><dt>{t.yearLabel}</dt><dd>{t.year}</dd></div>
+    </dl>
+  );
+}
+
 function Screenshot({ index, caption, priority = false }: { index: number; caption: string; priority?: boolean }) {
   return <Image src={(process.env.NEXT_PUBLIC_BASE_PATH || "") + "/assets/" + screenshots[index].file + ".webp"} width={1440} height={950}
     alt={caption} loading={priority ? "eager" : "lazy"} />;
@@ -45,7 +56,7 @@ export function Portfolio({ locale }: { locale: Locale }) {
             </div>
             <div className="hero-work-title" aria-hidden="true">{t.work}</div>
             <div className="hero-statement">
-              <p className="kicker"><bdi>mazr</bdi> / {t.portfolio}</p>
+              <p className="kicker"><bdi>mazr</bdi> / {t.designer}</p>
               <h1>
                 {t.heroTitle}{" "}
                 <a className="hero-anchor" href="#work">
@@ -71,6 +82,7 @@ export function Portfolio({ locale }: { locale: Locale }) {
               <div><p className="kicker">{t.role}</p><h3 id="featured-title">{t.project}</h3></div>
               <p>{t.summary}</p>
             </header>
+            <div className="wrap"><ProjectFacts locale={locale} /></div>
             <div className="wrap design-decision">
               <h4>{t.designChoice}</h4>
               <p>{t.designWhy}</p>
@@ -116,6 +128,7 @@ export function CaseStudy({ locale }: { locale: Locale }) {
           <p className="kicker">{t.role} / <bdi>mazr</bdi></p>
           <h1>{t.project}</h1>
           <p>{t.summary}</p>
+          <ProjectFacts locale={locale} />
           <a className="pill" href="https://marziehazizi.ir/">{t.live} ↗</a>
         </section>
         {screenshots.map(({ id }, index) => (

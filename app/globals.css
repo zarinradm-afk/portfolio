@@ -1318,3 +1318,39 @@ html[lang="en"] .hero-statement { max-inline-size: 43rem; }
 .home .chapter-about .about-email{margin-block-start:1rem;font-size:var(--type-small);text-underline-offset:.3em;text-decoration:underline}
 .home .motion-gallery-track{scrollbar-width:none}
 .home .motion-gallery-track::-webkit-scrollbar{display:none}
+
+/* Project facts: client, role, year */
+.project-facts {
+  display: grid;
+  grid-template-columns: 2fr 2fr 1fr;
+  gap: 0;
+  margin: clamp(1.4rem, 3vw, 2.4rem) 0 0;
+  border-block: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
+.project-facts > div {
+  padding: .95rem clamp(.8rem, 1.6vw, 1.4rem);
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
+.project-facts > div:first-child { border-inline-start: 0; padding-inline-start: 0; }
+.project-facts dt {
+  font-size: var(--type-small);
+  line-height: 1.45;
+  color: var(--mazr-mist);
+  opacity: .8;
+  margin-block-end: .25rem;
+}
+.project-facts dd { margin: 0; font-size: var(--type-body); line-height: 1.5; font-weight: 600; }
+.case .case-intro .project-facts { max-inline-size: 60rem; margin-block-end: 2rem; }
+@media (max-width: 720px) {
+  .project-facts { grid-template-columns: 1fr 1fr; }
+  .home .project-facts { border-block-start: 0; margin-block-start: .4rem; }
+  .project-facts > div:first-child { grid-column: 1 / -1; padding-inline: 0; border-block-end: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+  .project-facts > div:nth-child(2) { border-inline-start: 0; padding-inline-start: 0; }
+}
+
+/* Mobile: one-row masthead so it does not cover section titles */
+@media (max-width: 650px) {
+  .home .masthead-chapters { display: none; }
+  .home .site-masthead { grid-template-columns: minmax(0, 1fr) auto; }
+  .home [data-chapter]:not(#intro), #featured-project { scroll-margin-block-start: 4.5rem; }
+}
