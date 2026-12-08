@@ -3,13 +3,13 @@ import { copy, languages, type Locale } from "./content";
 
 export const heroCopy: Record<Locale, string> = {
   en: "I design websites and share the decisions behind them.",
-  fa: "وب‌سایت طراحی می‌کنم و از تصمیم‌های پشت طراحی می‌گم.",
+  fa: "وب‌سایت طراحی می‌کنم و تصمیم‌های پشت هر طرح را شرح می‌دهم.",
   ar: "أصمّم مواقع ويب وأشارك القرارات وراء تصميمها.",
 };
 
 const descriptions = {
   en: ["mazr is a web design portfolio. Explore selected work and the Marzieh Azizi website case study.", "How mazr designed Marzieh Azizi’s website for legal services and articles."],
-  fa: ["وب‌سایت طراحی می‌کنم و از تصمیم‌های پشت طراحی می‌گم. mazr، شامل نمونه‌کارها و مطالعهٔ موردی وب‌سایت مرضیه عزیزی.", "مطالعهٔ موردی طراحی وب‌سایت خدمات حقوقی و مقاله‌های مرضیه عزیزی توسط mazr."],
+  fa: ["mazr، پورتفولیوی طراحی وب: نمونه‌کارها و مطالعهٔ موردی وب‌سایت مرضیه عزیزی.", "مطالعهٔ موردی طراحی وب‌سایت خدمات حقوقی و مقاله‌های مرضیه عزیزی توسط mazr."],
   ar: ["ملف أعمال mazr في تصميم الويب، مع أعمال مختارة ودراسة حالة موقع مرضية عزيزي.", "دراسة حالة تصميم mazr لموقع مرضية عزيزي للخدمات والمقالات القانونية."],
 };
 

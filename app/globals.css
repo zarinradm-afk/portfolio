@@ -1308,3 +1308,13 @@ html[lang="en"] .hero-statement { max-inline-size: 43rem; }
   .home .chapter-about { min-block-size: 0; }
   .home .chapter-about > .about-content { padding-block-end: clamp(7rem, 27vw, 12rem); }
 }
+
+.home .hero-footer .hero-contact{background:var(--mazr-lime);color:var(--mazr-night);border-radius:.3rem;padding:.55em .85em;min-block-size:44px;font-weight:700;font-size:var(--type-body);line-height:1.35;align-items:center;text-decoration:none;display:inline-flex}
+.home .hero-footer .hero-contact:hover{background:var(--mazr-ice)}
+.home .chapter-about .about-content p.about-note{font-size:var(--type-body);line-height:1.6;margin-block-start:1rem}
+.home .chapter-about .about-contact{flex-wrap:wrap;align-items:center;gap:.5rem 1.4rem;display:flex}
+.home .chapter-about .about-contact .pill{background:var(--mazr-lime);color:var(--mazr-night);border-color:var(--mazr-lime);min-block-size:44px;margin-block-start:1rem}
+.home .chapter-about .about-contact .pill:hover{background:var(--mazr-ice);border-color:var(--mazr-ice);color:var(--mazr-night)}
+.home .chapter-about .about-email{margin-block-start:1rem;font-size:var(--type-small);text-underline-offset:.3em;text-decoration:underline}
+.home .motion-gallery-track{scrollbar-width:none}
+.home .motion-gallery-track::-webkit-scrollbar{display:none}

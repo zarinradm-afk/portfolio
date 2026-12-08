@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { ProjectGallery } from "./project-gallery";
 import Script from "next/script";
-import { copy, languageNames, languages, pagePath, screenshots, type Locale } from "./content";
+import { contactEmail, copy, languageNames, languages, pagePath, screenshots, type Locale } from "./content";
 
 function LanguageMenu({ locale, project = false }: { locale: Locale; project?: boolean }) {
   return (
@@ -56,6 +56,7 @@ export function Portfolio({ locale }: { locale: Locale }) {
             </div>
             <div className="hero-footer">
               <a className="jump" href="#work">{t.work} <span aria-hidden="true">↓</span></a>
+              <a className="hero-contact" href={"mailto:" + contactEmail}>{t.startProject}</a>
             </div>
           </div>
         </section>
@@ -83,6 +84,12 @@ export function Portfolio({ locale }: { locale: Locale }) {
           <div className="wrap about-content">
             <h2>{t.about} <bdi>mazr</bdi></h2>
             <p>{t.aboutText}</p>
+            <p className="about-note">{t.aboutNote}</p>
+            <p className="about-note">{t.languagesNote}</p>
+            <div className="about-contact">
+              <a className="pill" href={"mailto:" + contactEmail}>{t.startProject}</a>
+              <a className="about-email" dir="ltr" href={"mailto:" + contactEmail}>{contactEmail}</a>
+            </div>
           </div>
         </section>
       </main>
