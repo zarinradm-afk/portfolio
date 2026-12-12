@@ -1,7 +1,7 @@
-:HL["/portfolio/mazr/_next/static/chunks/0_thi0-9rw2jm.css","style"]
+:HL["/portfolio/mazr/_next/static/chunks/2x-zz1-vqf2pt.css","style"]
 :HC["/",""]
 4:[["children",{"s":"__PAGE__","h":160}]]
 3:[["children",{"s":{"n":"view","t":"oc","k":"work/marzieh-azizi","s":[]},"h":96,"c":"$Q4"}]]
 2:[["children",{"s":{"n":"locale","t":"d","k":"fa","s":["work"]},"h":112,"c":"$Q3"}]]
 1:[["children",{"s":"(localized)","h":112,"c":"$Q2"}]]
-0:{"b":"zwwgP8WHhESqoBmCIcghL","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"p0ME3TmY5Tq47yvDQcW0X","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
