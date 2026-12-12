@@ -1,5 +1,5 @@
-:HL["/portfolio/mazr/_next/static/chunks/20spgpf44q4oh.css","style"]
+:HL["/portfolio/mazr/_next/static/chunks/40vx4pm-6rkp2.css","style"]
 :HC["/",""]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"(english)","h":112,"c":"$Q2"}]]
-0:{"b":"SylZy52T90XzY_grvlk1m","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"fTI4CgqQNOPUt0obxiKAy","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
