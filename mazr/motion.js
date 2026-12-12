@@ -18,6 +18,9 @@
     dome: el.querySelector(".wheel-dome"),
     items: Array.from(el.querySelectorAll(".wheel-item")),
     captions: Array.from(el.querySelectorAll(".wheel-caption")),
+    // "under": the scene shows the lower half of the disc and its items hang from the bottom rim,
+    // moving the other way, as the underside of a turning wheel does.
+    under: el.dataset.wheel === "under",
     active: -1,
   }));
 
@@ -31,7 +34,7 @@
       }
       scene.el.setAttribute("data-wheel-on", "");
       // Each step of the wheel takes most of a screen of scrolling, so the scene lingers.
-      scene.el.style.setProperty("--wheel-height", "calc(100svh + " + (scene.items.length - 1) * 75 + "svh)");
+      scene.el.style.setProperty("--wheel-height", "calc(100svh + " + (scene.items.length - 1) * 120 + "svh)");
       scene.active = -1;
     }
     updateScenes();
@@ -49,13 +52,14 @@
       const pin = scene.pin.getBoundingClientRect(), dome = scene.dome.getBoundingClientRect();
       const cx = dome.left - pin.left + dome.width / 2, cy = dome.top - pin.top + dome.height / 2;
       const radius = dome.width / 2;
-      const step = innerWidth < 720 ? 0.62 : 0.4; // radians between items
+      const step = innerWidth < 720 ? 0.72 : 0.6; // radians between items
       const mirror = getComputedStyle(scene.el).direction === "rtl" ? -1 : 1;
       scene.items.forEach((item, index) => {
         const angle = (index - position) * step;
         const lift = item.offsetHeight * 0.28;
-        const x = cx + mirror * Math.sin(angle) * (radius + lift) - item.offsetWidth / 2;
-        const y = cy - Math.cos(angle) * (radius + lift) - item.offsetHeight / 2;
+        const side = scene.under ? -1 : 1;
+        const x = cx + side * mirror * Math.sin(angle) * (radius + lift) - item.offsetWidth / 2;
+        const y = cy - side * Math.cos(angle) * (radius + lift) - item.offsetHeight / 2;
         const near = Math.min(1, Math.abs(index - position));
         item.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) rotate(" + (mirror * angle * 0.85).toFixed(3) + "rad) scale(" + (1 - near * 0.16).toFixed(3) + ")";
         item.style.opacity = Math.abs(index - position) > 2.2 ? "0" : "1";
