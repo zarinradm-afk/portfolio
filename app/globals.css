@@ -1311,6 +1311,27 @@ html[lang="en"] .hero-statement { max-inline-size: 43rem; }
 
 .home .hero-footer .hero-contact{background:var(--mazr-lime);color:var(--mazr-night);border-radius:.3rem;padding:.55em .85em;min-block-size:44px;font-weight:700;font-size:var(--type-body);line-height:1.35;align-items:center;text-decoration:none;display:inline-flex}
 .home .hero-footer .hero-contact:hover{background:var(--mazr-ice)}
+
+/* Statement and buttons share one bottom-anchored stack so the lead text can never run into the buttons. */
+.home .hero-bottom {
+  position: absolute;
+  z-index: 3;
+  inset-inline: 0;
+  inset-block-end: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 3.5svh, 2rem);
+}
+.home .hero-bottom .hero-statement {
+  position: relative;
+  inset: auto;
+  margin-inline: auto;
+  max-inline-size: min(43rem, calc(100% - 2rem));
+}
+.home .hero-bottom .hero-footer {
+  position: static;
+  margin-inline: clamp(1.2rem, 4vw, 4rem);
+}
 .home .chapter-about .about-content p.about-note{font-size:var(--type-body);line-height:1.6;margin-block-start:1rem}
 .home .chapter-about .about-contact{flex-wrap:wrap;align-items:center;gap:.5rem 1.4rem;display:flex}
 .home .chapter-about .about-contact .pill{background:var(--mazr-lime);color:var(--mazr-night);border-color:var(--mazr-lime);min-block-size:44px;margin-block-start:1rem}

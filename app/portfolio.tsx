@@ -55,19 +55,21 @@ export function Portfolio({ locale }: { locale: Locale }) {
               <div className="wordmark-row">{Array.from("MAZR").map(letter => <span key={letter}><b>{letter}</b></span>)}</div>
             </div>
             <div className="hero-work-title" aria-hidden="true">{t.work}</div>
-            <div className="hero-statement">
-              <p className="kicker"><bdi>mazr</bdi> / {t.designer}</p>
-              <h1>
-                {t.heroTitle}{" "}
-                <a className="hero-anchor" href="#work">
-                  {t.heroAccent}<span className="hero-anchor-arrow" aria-hidden="true" />
-                </a>
-              </h1>
-              <p>{t.heroLead}</p>
-            </div>
-            <div className="hero-footer">
-              <a className="jump" href="#work">{t.work} <span aria-hidden="true">↓</span></a>
-              <a className="hero-contact" href={"mailto:" + contactEmail}>{t.startProject}</a>
+            <div className="hero-bottom">
+              <div className="hero-statement">
+                <p className="kicker"><bdi>mazr</bdi> / {t.designer}</p>
+                <h1>
+                  {t.heroTitle}{" "}
+                  <a className="hero-anchor" href="#work">
+                    {t.heroAccent}<span className="hero-anchor-arrow" aria-hidden="true" />
+                  </a>
+                </h1>
+                <p>{t.heroLead}</p>
+              </div>
+              <div className="hero-footer">
+                <a className="jump" href="#work">{t.work} <span aria-hidden="true">↓</span></a>
+                <a className="hero-contact" href={"mailto:" + contactEmail}>{t.startProject}</a>
+              </div>
             </div>
           </div>
         </section>
