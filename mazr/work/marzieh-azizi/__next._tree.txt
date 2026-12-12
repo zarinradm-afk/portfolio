@@ -1,7 +1,7 @@
-:HL["/portfolio/mazr/_next/static/chunks/3espwtddaxq7y.css","style"]
+:HL["/portfolio/mazr/_next/static/chunks/3dh0tdqq9rpmp.css","style"]
 :HC["/",""]
 4:[["children",{"s":"__PAGE__","h":160}]]
 3:[["children",{"s":"marzieh-azizi","h":96,"c":"$Q4"}]]
 2:[["children",{"s":"work","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"(english)","h":112,"c":"$Q2"}]]
-0:{"b":"LyPjqB8rpB4abrD88U6fA","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"8aLASLw2kf1Rb9ChBribB","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
