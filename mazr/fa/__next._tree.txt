@@ -1,7 +1,7 @@
-:HL["/portfolio/mazr/_next/static/chunks/12knqxg053o9r.css","style"]
+:HL["/portfolio/mazr/_next/static/chunks/0c3o8_ik_vnh8.css","style"]
 :HC["/",""]
 4:[["children",{"s":"__PAGE__","h":160}]]
 3:[["children",{"s":{"n":"view","t":"oc","k":"","s":[]},"h":96,"c":"$Q4"}]]
 2:[["children",{"s":{"n":"locale","t":"d","k":"fa","s":["work"]},"h":112,"c":"$Q3"}]]
 1:[["children",{"s":"(localized)","h":112,"c":"$Q2"}]]
-0:{"b":"PUOz2s2pe5IPe83e2XCkg","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"_dnn7hrnD5u5lEKIFx2b1","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
