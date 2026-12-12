@@ -1375,3 +1375,26 @@ html[lang="en"] .hero-statement { max-inline-size: 43rem; }
   .home .site-masthead { grid-template-columns: minmax(0, 1fr) auto; }
   .home [data-chapter]:not(#intro), #featured-project { scroll-margin-block-start: 4.5rem; }
 }
+/* Hero exit: the statement and its buttons leave together, so the buttons never sit over "Selected work". */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .home .hero-bottom .hero-statement { animation: none; }
+    .home .hero-bottom {
+      animation: hero-bottom-exit linear both;
+      animation-timeline: --hero-stage;
+      animation-range: contain 17% contain 68%;
+    }
+    .home .hero-bottom:focus-within { animation: none; }
+  }
+}
+@keyframes hero-bottom-exit {
+  99% { visibility: visible; }
+  to { opacity: 0; transform: translateY(-1.5rem); visibility: hidden; }
+}
+
+/* Mobile gallery: one full-width view at a time, no clipped neighbour, and the view name shown once. */
+@media (max-width: 650px) {
+  .motion-gallery-track { --gallery-slide: 100%; }
+  .motion-gallery-index { display: none; }
+  .home .wordmark { inset-block-start: 27%; }
+}
