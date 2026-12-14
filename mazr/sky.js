@@ -26,7 +26,8 @@
 
   function build() {
     const rnd = seeded(11);
-    const count = Math.round(Math.min(6500, (W * H) / 165));
+    // A phone paints fewer, slightly larger strokes: the same picture for a fraction of the work.
+    const count = Math.round(Math.min(6500, (W * H) / (W < 700 ? 260 : 165)));
     strokes = [];
     for (let i = 0; i < count; i++) {
       const x = rnd() * W, y = rnd() * H, r = region(x, y);
@@ -207,8 +208,11 @@
     paintBoat();
   }
 
+  // On a phone the sky moves at 30 frames a second, leaving the rest of each frame to scrolling.
+  let skip = false;
   function loop(now) {
     if (!running) return;
+    if (W < 700 && (skip = !skip)) { requestAnimationFrame(loop); return; }
     const dt = Math.min(0.05, (now - (last || now)) / 1000);
     last = now; t += dt;
     stir.s *= Math.pow(0.3, dt);

@@ -1,122 +1,143 @@
-// Smooth scrolling and horizontal scenes, without a library.
+// Smooth scrolling and sideways scenes, without a library.
 // 1. Mouse-wheel scrolling glides: the wheel sets a target and the page eases toward it. Touch,
-//    trackpad momentum on the keyboard, scrollbars and anything inside a scrollable field keep
-//    their native behaviour.
-// 2. [data-wheel] sections pin to the screen while scrolling turns a wheel of cards over a dome.
+//    trackpads, keys, scrollbars and anything inside a scrollable field keep their native feel.
+// 2. [data-hscene] sections: on a wide screen the section pins and scrolling slides its cards
+//    sideways; on a phone the cards are a native swipe row that snaps card by card.
 // Both stay off for visitors who prefer less motion.
 (() => {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const wide = matchMedia("(min-width: 900px) and (min-height: 560px)");
   const root = document.documentElement;
 
-  /* ---------- Wheel scenes ---------- */
-  // [data-wheel] sections pin to the screen; scrolling turns a wheel whose items ride a dome's rim,
-  // rising in from one side, crossing the top and leaving by the other. The caption of the item at
-  // the top is shown.
-  const scenes = Array.from(document.querySelectorAll("[data-wheel]")).map(el => ({
+  /* ---------- Sideways scenes ---------- */
+  const scenes = Array.from(document.querySelectorAll("[data-hscene]")).map(el => ({
     el,
-    pin: el.querySelector(".wheel-pin"),
-    dome: el.querySelector(".wheel-dome"),
-    items: Array.from(el.querySelectorAll(".wheel-item")),
-    captions: Array.from(el.querySelectorAll(".wheel-caption")),
-    // "under": the scene shows the lower half of the disc and its items hang from the bottom rim,
-    // moving the other way, as the underside of a turning wheel does.
-    under: el.dataset.wheel === "under",
-    active: -1,
+    track: el.querySelector(".hscene-track"),
+    cards: Array.from(el.querySelectorAll(".hscene-card")),
+    count: el.querySelector("[data-hscene-index]"),
+    pinned: false, top: 0, range: 0, distance: 0, rtl: false, active: -1,
   }));
 
-  function layoutScenes() {
-    for (const scene of scenes) {
-      if (still.matches) {
-        scene.el.removeAttribute("data-wheel-on");
-        scene.el.style.removeProperty("--wheel-height");
-        for (const item of scene.items) item.style.removeProperty("transform");
-        continue;
-      }
-      scene.el.setAttribute("data-wheel-on", "");
-      // Each step of the wheel takes most of a screen of scrolling, so the scene lingers.
-      scene.el.style.setProperty("--wheel-height", "calc(100svh + " + (scene.items.length - 1) * 120 + "svh)");
-      scene.active = -1;
-    }
-    updateScenes();
+  function show(scene, index) {
+    if (index === scene.active) return;
+    scene.active = index;
+    scene.cards.forEach((card, i) => card.toggleAttribute("data-active", i === index));
+    if (scene.count) scene.count.textContent = String(index + 1).padStart(2, "0");
   }
 
-  function updateScenes() {
-    if (still.matches) return;
+  // Everything that needs layout is read here, on load and resize only; scrolling reads scrollY.
+  function measure() {
     for (const scene of scenes) {
-      const box = scene.el.getBoundingClientRect();
-      if (box.bottom < -innerHeight || box.top > innerHeight * 2) continue;
-      const range = box.height - innerHeight;
-      const progress = range > 0 ? Math.min(1, Math.max(0, -box.top / range)) : 0;
-      const n = scene.items.length;
-      const position = progress * (n - 1);
-      const pin = scene.pin.getBoundingClientRect(), dome = scene.dome.getBoundingClientRect();
-      const cx = dome.left - pin.left + dome.width / 2, cy = dome.top - pin.top + dome.height / 2;
-      const radius = dome.width / 2;
-      const step = innerWidth < 720 ? 0.72 : 0.6; // radians between items
-      const mirror = getComputedStyle(scene.el).direction === "rtl" ? -1 : 1;
-      scene.items.forEach((item, index) => {
-        const angle = (index - position) * step;
-        const lift = item.offsetHeight * 0.28;
-        const side = scene.under ? -1 : 1;
-        const x = cx + side * mirror * Math.sin(angle) * (radius + lift) - item.offsetWidth / 2;
-        const y = cy - side * Math.cos(angle) * (radius + lift) - item.offsetHeight / 2;
-        const near = Math.min(1, Math.abs(index - position));
-        item.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) rotate(" + (mirror * angle * 0.85).toFixed(3) + "rad) scale(" + (1 - near * 0.16).toFixed(3) + ")";
-        item.style.opacity = Math.abs(index - position) > 2.2 ? "0" : "1";
-        item.style.zIndex = String(10 - Math.round(Math.abs(index - position) * 2));
-      });
-      scene.el.style.setProperty("--wheel-progress", progress.toFixed(4));
-      const active = Math.round(position);
-      if (active !== scene.active) {
-        scene.active = active;
-        scene.captions.forEach((caption, index) => caption.toggleAttribute("data-active", index === active));
-        scene.items.forEach((item, index) => item.toggleAttribute("data-active", index === active));
-      }
+      scene.pinned = wide.matches && !still.matches;
+      scene.el.toggleAttribute("data-hscene-on", scene.pinned);
+      scene.track.style.transform = "";
+      scene.el.style.removeProperty("block-size");
+      scene.rtl = getComputedStyle(scene.el).direction === "rtl";
+      if (!scene.pinned) continue;
+      scene.distance = Math.max(0, scene.track.scrollWidth - scene.track.clientWidth);
+      // One pixel of scrolling moves the cards one pixel, plus a little hold at each end.
+      const hold = innerHeight * 0.25;
+      scene.el.style.blockSize = Math.round(innerHeight + scene.distance + hold * 2) + "px";
+      scene.hold = hold;
+      scene.top = scene.el.getBoundingClientRect().top + scrollY;
+      scene.range = scene.distance + hold * 2;
     }
+    update();
+  }
+
+  function update() {
+    const y = scrollY;
+    for (const scene of scenes) {
+      if (!scene.pinned) continue;
+      const into = y - scene.top;
+      if (into < -innerHeight || into > scene.range + innerHeight) continue;
+      const moved = Math.min(scene.distance, Math.max(0, into - scene.hold));
+      const progress = scene.distance ? moved / scene.distance : 0;
+      scene.track.style.transform = "translate3d(" + (scene.rtl ? moved : -moved).toFixed(1) + "px,0,0)";
+      scene.el.style.setProperty("--p", progress.toFixed(4));
+      show(scene, Math.round(progress * (scene.cards.length - 1)));
+    }
+  }
+
+  // On a phone the row scrolls itself; the counter follows the card nearest the middle.
+  for (const scene of scenes) {
+    let queued = false;
+    scene.track.addEventListener("scroll", () => {
+      if (scene.pinned || queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        const step = scene.cards[1] ? Math.abs(scene.cards[1].offsetLeft - scene.cards[0].offsetLeft) : 1;
+        const index = Math.round(Math.abs(scene.track.scrollLeft) / step);
+        show(scene, Math.min(scene.cards.length - 1, index));
+        scene.el.style.setProperty("--p", (index / Math.max(1, scene.cards.length - 1)).toFixed(4));
+      });
+    }, { passive: true });
+    show(scene, 0);
   }
 
   /* ---------- Smooth wheel ---------- */
-  let target = scrollY, current = scrollY, gliding = false;
+  let target = scrollY, current = scrollY, gliding = false, last = 0;
 
   function scrollableParent(node) {
     for (let el = node; el && el !== document.body; el = el.parentElement) {
       if (!(el instanceof HTMLElement)) continue;
+      if (el.matches("textarea, select, [data-native-scroll]")) return el;
       const style = getComputedStyle(el);
       if (/(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight) return el;
-      if (el.matches("textarea, select, [data-native-scroll]")) return el;
     }
     return null;
   }
 
-  function glide() {
-    current += (target - current) * 0.12;
+  // Eases by elapsed time, not by frame, so a slow frame never makes the page jump or stall.
+  function glide(now) {
+    const dt = Math.min(64, now - (last || now));
+    last = now;
+    current += (target - current) * (1 - Math.exp(-dt / 95));
     if (Math.abs(target - current) < 0.5) { current = target; gliding = false; }
     scrollTo(0, current);
     if (gliding) requestAnimationFrame(glide);
+    else root.style.removeProperty("scroll-behavior");
   }
+
+  function stop() { gliding = false; current = target = scrollY; }
 
   addEventListener("wheel", event => {
     if (still.matches || event.ctrlKey || event.defaultPrevented || scrollableParent(event.target)) return;
     // Horizontal wheel or a precise trackpad (pixel deltas, small steps) keeps its own feel.
     if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-    if (event.deltaMode === 0 && Math.abs(event.deltaY) < 50) return;
+    if (event.deltaMode === 0 && Math.abs(event.deltaY) < 50) { if (gliding) stop(); return; }
     event.preventDefault();
-    if (!gliding) { current = scrollY; target = scrollY; }
+    if (!gliding) { current = target = scrollY; }
     const delta = event.deltaMode === 1 ? event.deltaY * 40 : event.deltaMode === 2 ? event.deltaY * innerHeight : event.deltaY;
     target = Math.max(0, Math.min(root.scrollHeight - innerHeight, target + delta));
-    if (!gliding) { gliding = true; root.style.scrollBehavior = "auto"; requestAnimationFrame(glide); }
+    if (!gliding) { gliding = true; last = 0; root.style.scrollBehavior = "auto"; requestAnimationFrame(glide); }
   }, { passive: false });
 
-  // Anything else that moves the page (keys, scrollbar, anchors) resets the glide to where we are.
-  addEventListener("scroll", () => {
-    if (!gliding) { current = target = scrollY; root.style.removeProperty("scroll-behavior"); }
-    updateScenes();
-  }, { passive: true });
-  addEventListener("keydown", () => { gliding = false; }, { passive: true });
+  // Anything else that moves the page (keys, scrollbar, touch, anchors) takes over from the glide.
+  addEventListener("keydown", stop, { passive: true });
+  addEventListener("pointerdown", stop, { passive: true });
+  addEventListener("touchstart", stop, { passive: true });
 
-  addEventListener("resize", layoutScenes);
-  addEventListener("load", layoutScenes);
-  still.addEventListener("change", layoutScenes);
-  if (document.fonts) document.fonts.ready.then(layoutScenes);
-  layoutScenes();
+  let queued = false;
+  addEventListener("scroll", () => {
+    if (!gliding) current = target = scrollY;
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; update(); });
+  }, { passive: true });
+
+  // A phone's address bar showing or hiding changes only the height: nothing to measure again.
+  let width = innerWidth, timer = 0;
+  addEventListener("resize", () => {
+    if (innerWidth === width && !wide.matches) return;
+    width = innerWidth;
+    clearTimeout(timer);
+    timer = setTimeout(measure, 120);
+  });
+  addEventListener("load", measure);
+  wide.addEventListener("change", measure);
+  still.addEventListener("change", measure);
+  if (document.fonts) document.fonts.ready.then(measure);
+  measure();
 })();
