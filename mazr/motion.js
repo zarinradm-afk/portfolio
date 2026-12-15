@@ -3,7 +3,7 @@
 // plain stage untouched.
 function mazrCinema(rtl) {
   const small = matchMedia('(max-width: 760px)').matches || (navigator.hardwareConcurrency || 8) <= 4
-  const state = { alpha: 0, tx: 0, ty: 0, ts: 1, x: 0, y: 0, s: 1, ang: 0, tang: 0, k: 0, px: 0, py: 0, tpx: 0, tpy: 0 }
+  const state = { alpha: 0, tx: 0, ty: 0, ts: 1, x: 0, y: 0, s: 1, ang: 0, tang: 0, k: 0, wire: 0, twire: 0, px: 0, py: 0, tpx: 0, tpy: 0 }
   const dpr = Math.min(devicePixelRatio || 1, 1.5)
   function layer(z, quality) {
     const canvas = document.createElement('canvas')
@@ -41,7 +41,7 @@ function mazrCinema(rtl) {
   uniform vec2 uRes; uniform float uTime;
   float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}`
   const ringSource = common + `
-  uniform vec2 uOff; uniform float uScale; uniform float uAlpha; uniform float uAng; uniform vec2 uPtr;
+  uniform vec2 uOff; uniform float uScale; uniform float uAlpha; uniform float uAng; uniform vec2 uPtr; uniform float uWire;
   const vec3 DEEP=vec3(.063,.141,.361); const vec3 ICE=vec3(.945,.988,.98);
   const vec3 COBALT=vec3(.129,.294,.82); const vec3 LIME=vec3(.765,1.,.282);
   mat2 rot(float a){float s=sin(a),c=cos(a);return mat2(c,-s,s,c);}
@@ -65,6 +65,13 @@ function mazrCinema(rtl) {
       float rim=pow(1.-max(dot(n,-rd),0.),3.); vec3 rr=reflect(rd,n);
       vec3 env=mix(DEEP,COBALT,smoothstep(-.3,.9,rr.y))+ICE*pow(max(.7*rr.y-.5*rr.x,0.),5.);
       col=DEEP*.9+ICE*diff*.6+LIME*spec*.9+COBALT*rim*1.1+env*.22; a=1.;
+      if(uWire>.001){
+        // Drafting-line version of the same object: silhouette plus contour lines, no surface.
+        float edge=1.-smoothstep(.0,.34,max(dot(n,-rd),0.));
+        float st=smoothstep(.93,1.,abs(sin(dot(p,vec3(9.,5.,8.))+uAng*3.)));
+        float line=clamp(edge*1.2+st*.85,0.,1.);
+        col=mix(col,mix(ICE,LIME,.45)*line,uWire); a=mix(1.,line,uWire);
+      }
     } else { float g=exp(-dmin*7.)*.26; col=mix(ICE,LIME,.4)*g; a=g; }
     a*=uAlpha; col=min(col,vec3(1.));
     col+=(hash(gl_FragCoord.xy+uTime*61.)-.5)*.04*a;
@@ -81,6 +88,11 @@ function mazrCinema(rtl) {
     vec3 col=pick<.07?vec3(.765,1.,.282):(pick<.5?vec3(.129,.294,.82):(pick<.8?vec3(.063,.141,.361):vec3(.027,.075,.2)));
     col*=.82+.18*h;
     float a=on*.96;
+    // Thin horizontal smear bars, like the broken-scanline frames of the reference.
+    float row=floor(gl_FragCoord.y/(uCell*.45));
+    float bar=step(hash(vec2(row,floor(uTime*9.))),uK*.2)*.8;
+    vec3 barCol=hash(vec2(row,3.3))>.5?vec3(.945,.988,.98):vec3(.765,1.,.282);
+    col=mix(col,barCol,bar); a=max(a,bar);
     gl_FragColor=vec4(col*a,a);
   }`
   const ring = layer(1, small ? .55 : .8)
@@ -91,7 +103,7 @@ function mazrCinema(rtl) {
   if (ring && !ringProgram) ring.canvas.remove()
   if (mosaic && !mosaicProgram) mosaic.canvas.remove()
   const locations = (l, prog, names) => Object.fromEntries(names.map(n => [n, l.gl.getUniformLocation(prog, n)]))
-  const rU = ringProgram && locations(ring, ringProgram, ['uRes', 'uTime', 'uOff', 'uScale', 'uAlpha', 'uAng', 'uPtr'])
+  const rU = ringProgram && locations(ring, ringProgram, ['uRes', 'uTime', 'uOff', 'uScale', 'uAlpha', 'uAng', 'uPtr', 'uWire'])
   const mU = mosaicProgram && locations(mosaic, mosaicProgram, ['uRes', 'uTime', 'uK', 'uCell'])
   function size(l) {
     const w = Math.max(2, Math.round(l.canvas.clientWidth * dpr * l.quality))
@@ -109,6 +121,7 @@ function mazrCinema(rtl) {
     state.y += (state.ty - state.y) * .07
     state.s += (state.ts - state.s) * .07
     state.ang += (state.tang - state.ang) * .08
+    state.wire += (state.twire - state.wire) * .06
     state.px += (state.tpx - state.px) * .05
     state.py += (state.tpy - state.py) * .05
     if (ringProgram) {
@@ -119,7 +132,7 @@ function mazrCinema(rtl) {
         gl.uniform2f(rU.uRes, w, h); gl.uniform1f(rU.uTime, time)
         gl.uniform2f(rU.uOff, state.x, state.y); gl.uniform1f(rU.uScale, state.s)
         gl.uniform1f(rU.uAlpha, state.alpha); gl.uniform1f(rU.uAng, state.ang)
-        gl.uniform2f(rU.uPtr, state.px, state.py)
+        gl.uniform2f(rU.uPtr, state.px, state.py); gl.uniform1f(rU.uWire, state.wire)
         gl.drawArrays(gl.TRIANGLES, 0, 3)
         ring.drawn = true
       } else if (ring.drawn) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); ring.drawn = false }
@@ -152,14 +165,17 @@ function mazrCinema(rtl) {
   const side = rtl ? -1 : 1
   return {
     // index/mix describe the scroll position between two scenes; heroWeight is how visible scene 0 still is.
-    update(index, mix, count, heroWeight) {
+    update(index, mix, count, heroWeight, drafting) {
       const current = index + (mix > .5 ? 1 : 0)
+      state.twire = drafting ? 1 : 0
       state.alpha = Math.min(1, Math.max(0, 1 - heroWeight)) * (current >= count - 1 ? 0 : .92)
-      state.tx = side * (.62 + .12 * Math.sin(current * 1.3))
-      state.ty = .1 * Math.sin(current * 1.9 + 1)
-      state.ts = .7 + .28 * ((current * 7) % 3) / 2
-      state.tang = (index + mix) * .9
+      const portrait = innerWidth < innerHeight
+      state.tx = portrait ? side * .08 * Math.sin(current * 1.3) : side * (.62 + .12 * Math.sin(current * 1.3))
+      state.ty = portrait ? .36 + .05 * Math.sin(current * 1.9) : .1 * Math.sin(current * 1.9 + 1)
       state.k = Math.sin(Math.PI * mix) ** 2
+      // The camera pushes through the ring at every cut.
+      state.ts = (.7 + .28 * ((current * 7) % 3) / 2) * (1 + 1.5 * state.k)
+      state.tang = (index + mix) * .9
       if (mix <= 0) state.k = 0
     }
   }
@@ -216,6 +232,9 @@ function mountMazrStage() {
   .project,.concept{grid-template-columns:34% 61%;gap:5%}
   .project figure,.concept figure{width:100%}
   .project a{display:block}
+  .ghost{position:absolute;right:-15%;top:50%;width:34%;opacity:.5;pointer-events:none;z-index:-1;
+    transform:translateY(-44%) rotateY(-32deg) rotateZ(4deg);filter:saturate(.85) brightness(.85);box-shadow:0 2vw 5vw #0006}
+  @media(max-width:760px){.ghost{display:none}}
   .detail svg{fill:none;stroke:#dff5ed88;stroke-width:1.5}
   .detail svg text,.pv-lime,.pv-traveller,.pv-goal{fill:#c3ff48;stroke:none}
   .pv-route,.pv-curve{stroke:#c3ff48;stroke-width:3}
@@ -268,6 +287,13 @@ function mountMazrStage() {
     const a=img.closest('a')
     const figure=frame('project',copy(one('#work-title'))+' / 0'+(i+1),copy(one('#featured-title')),
       [a.getAttribute('aria-label')||copy(a)||copy(one('.featured-heading p:not(.kicker)'))],img,caseLink)
+    // The next project peeks in at the edge, tilted, like the stacked gallery in the reference.
+    const next=shots[(i+1)%shots.length]
+    const ghost=element('img',figure)
+    ghost.src=next.src
+    ghost.alt=''
+    ghost.setAttribute('aria-hidden','true')
+    ghost.className='ghost'
     const target=element('a',figure)
     target.href=a.href
     target.setAttribute('aria-label',copy(one('#featured-title'))+' '+(i+1))
@@ -332,7 +358,10 @@ function mountMazrStage() {
       count.dir='ltr'
       bar.style.display=current===last||current===0?'none':'flex'
     }
-    if(cinema) cinema.update(index,mix,frames.length,index===0?1-mix:0)
+    if(cinema){
+      const now=frames[index+(mix>.5?1:0)]
+      cinema.update(index,mix,frames.length,index===0?1-mix:0,!!(now&&now.classList&&now.classList.contains('detail')))
+    }
     frames.forEach((panel,i)=>{
       const weight=i===index?1-mix:i===index+1?mix:0
       if(!weight && panel.style.visibility==='hidden') return
