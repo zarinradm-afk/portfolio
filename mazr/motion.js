@@ -1,3 +1,184 @@
+// Cinematic layer for the fixed stage: a lit ring that travels through the whole scroll (raw WebGL),
+// a pixel-mosaic dissolve between scenes, and kinetic word reveals. No libraries. Any failure leaves the
+// plain stage untouched.
+function mazrCinema(rtl) {
+  const small = matchMedia('(max-width: 760px)').matches || (navigator.hardwareConcurrency || 8) <= 4
+  const state = { alpha: 0, tx: 0, ty: 0, ts: 1, x: 0, y: 0, s: 1, ang: 0, tang: 0, k: 0, px: 0, py: 0, tpx: 0, tpy: 0 }
+  const dpr = Math.min(devicePixelRatio || 1, 1.5)
+  function layer(z, quality) {
+    const canvas = document.createElement('canvas')
+    canvas.setAttribute('aria-hidden', 'true')
+    canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:' + z
+    document.body.append(canvas)
+    const gl = canvas.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: 'low-power' })
+    if (!gl) { canvas.remove(); return null }
+    const compile = (type, source) => {
+      const shader = gl.createShader(type)
+      gl.shaderSource(shader, source)
+      gl.compileShader(shader)
+      return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null
+    }
+    return { canvas, gl, compile, quality }
+  }
+  function program(l, fragment) {
+    const { gl, compile } = l
+    const vs = compile(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')
+    const fs = compile(gl.FRAGMENT_SHADER, fragment)
+    if (!vs || !fs) return null
+    const prog = gl.createProgram()
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog)
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null
+    gl.useProgram(prog)
+    const buffer = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+    const at = gl.getAttribLocation(prog, 'a')
+    gl.enableVertexAttribArray(at)
+    gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0)
+    return prog
+  }
+  const common = `precision highp float;
+  uniform vec2 uRes; uniform float uTime;
+  float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}`
+  const ringSource = common + `
+  uniform vec2 uOff; uniform float uScale; uniform float uAlpha; uniform float uAng; uniform vec2 uPtr;
+  const vec3 DEEP=vec3(.063,.141,.361); const vec3 ICE=vec3(.945,.988,.98);
+  const vec3 COBALT=vec3(.129,.294,.82); const vec3 LIME=vec3(.765,1.,.282);
+  mat2 rot(float a){float s=sin(a),c=cos(a);return mat2(c,-s,s,c);}
+  float torus(vec3 p,float R,float r){vec2 q=vec2(length(p.xz)-R,p.y);return length(q)-r;}
+  float map(vec3 p){
+    vec3 a=p; a.xz*=rot(uTime*.16+uAng+uPtr.x*.7); a.yz*=rot(1.05+uAng*.55+uPtr.y*.4);
+    vec3 b=p; b.xy*=rot(-uTime*.1+.6-uAng*.4); b.yz*=rot(.5);
+    return min(torus(a,.62,.2),torus(b,1.12,.035));
+  }
+  vec3 nrm(vec3 p){vec2 e=vec2(.0015,-.0015);
+    return normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx));}
+  void main(){
+    vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y-uOff;
+    vec3 ro=vec3(0.,0.,3.5); vec3 rd=normalize(vec3(uv/uScale,-1.55));
+    float t=0.,dmin=9.; bool hit=false;
+    for(int i=0;i<52;i++){float d=map(ro+rd*t); dmin=min(dmin,d); if(d<.002){hit=true;break;} t+=d; if(t>7.)break;}
+    vec3 col=vec3(0.); float a=0.;
+    if(hit){
+      vec3 p=ro+rd*t; vec3 n=nrm(p); vec3 l=normalize(vec3(-.55,.75,.6));
+      float diff=max(dot(n,l),0.); float spec=pow(max(dot(reflect(-l,n),-rd),0.),42.);
+      float rim=pow(1.-max(dot(n,-rd),0.),3.); vec3 rr=reflect(rd,n);
+      vec3 env=mix(DEEP,COBALT,smoothstep(-.3,.9,rr.y))+ICE*pow(max(.7*rr.y-.5*rr.x,0.),5.);
+      col=DEEP*.9+ICE*diff*.6+LIME*spec*.9+COBALT*rim*1.1+env*.22; a=1.;
+    } else { float g=exp(-dmin*7.)*.26; col=mix(ICE,LIME,.4)*g; a=g; }
+    a*=uAlpha; col=min(col,vec3(1.));
+    col+=(hash(gl_FragCoord.xy+uTime*61.)-.5)*.04*a;
+    gl_FragColor=vec4(col*a,a);
+  }`
+  const mosaicSource = common + `
+  uniform float uK; uniform float uCell;
+  void main(){
+    vec2 cell=floor(gl_FragCoord.xy/uCell);
+    float h=hash(cell+floor(uTime*6.));
+    float edge=hash(cell*1.7+3.1);
+    float on=step(edge,uK*1.12);
+    float pick=hash(cell*2.3+9.7);
+    vec3 col=pick<.07?vec3(.765,1.,.282):(pick<.5?vec3(.129,.294,.82):(pick<.8?vec3(.063,.141,.361):vec3(.027,.075,.2)));
+    col*=.82+.18*h;
+    float a=on*.96;
+    gl_FragColor=vec4(col*a,a);
+  }`
+  const ring = layer(1, small ? .55 : .8)
+  const mosaic = layer(8, small ? .5 : .75)
+  if (!ring && !mosaic) return null
+  const ringProgram = ring && program(ring, ringSource)
+  const mosaicProgram = mosaic && program(mosaic, mosaicSource)
+  if (ring && !ringProgram) ring.canvas.remove()
+  if (mosaic && !mosaicProgram) mosaic.canvas.remove()
+  const locations = (l, prog, names) => Object.fromEntries(names.map(n => [n, l.gl.getUniformLocation(prog, n)]))
+  const rU = ringProgram && locations(ring, ringProgram, ['uRes', 'uTime', 'uOff', 'uScale', 'uAlpha', 'uAng', 'uPtr'])
+  const mU = mosaicProgram && locations(mosaic, mosaicProgram, ['uRes', 'uTime', 'uK', 'uCell'])
+  function size(l) {
+    const w = Math.max(2, Math.round(l.canvas.clientWidth * dpr * l.quality))
+    const h = Math.max(2, Math.round(l.canvas.clientHeight * dpr * l.quality))
+    if (l.canvas.width !== w || l.canvas.height !== h) { l.canvas.width = w; l.canvas.height = h }
+    l.gl.viewport(0, 0, w, h)
+    return [w, h]
+  }
+  let running = true, start = 0
+  function frame(now) {
+    if (!running) return
+    if (!start) start = now
+    const time = (now - start) / 1000
+    state.x += (state.tx - state.x) * .07
+    state.y += (state.ty - state.y) * .07
+    state.s += (state.ts - state.s) * .07
+    state.ang += (state.tang - state.ang) * .08
+    state.px += (state.tpx - state.px) * .05
+    state.py += (state.tpy - state.py) * .05
+    if (ringProgram) {
+      const { gl } = ring
+      gl.useProgram(ringProgram)
+      const [w, h] = size(ring)
+      if (state.alpha > .004) {
+        gl.uniform2f(rU.uRes, w, h); gl.uniform1f(rU.uTime, time)
+        gl.uniform2f(rU.uOff, state.x, state.y); gl.uniform1f(rU.uScale, state.s)
+        gl.uniform1f(rU.uAlpha, state.alpha); gl.uniform1f(rU.uAng, state.ang)
+        gl.uniform2f(rU.uPtr, state.px, state.py)
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+        ring.drawn = true
+      } else if (ring.drawn) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); ring.drawn = false }
+    }
+    if (mosaicProgram) {
+      const { gl } = mosaic
+      gl.useProgram(mosaicProgram)
+      const [w, h] = size(mosaic)
+      if (state.k > .004) {
+        gl.uniform2f(mU.uRes, w, h); gl.uniform1f(mU.uTime, time)
+        gl.uniform1f(mU.uK, state.k); gl.uniform1f(mU.uCell, (small ? 20 : 30) * dpr * mosaic.quality)
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+        mosaic.drawn = true
+      } else if (mosaic.drawn) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); mosaic.drawn = false }
+    }
+    requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame)
+  document.addEventListener('visibilitychange', () => {
+    const should = !document.hidden
+    if (should && !running) { running = true; requestAnimationFrame(frame) }
+    if (!should) running = false
+  })
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    addEventListener('pointermove', event => {
+      state.tpx = (event.clientX / innerWidth - .5) * 2
+      state.tpy = -(event.clientY / innerHeight - .5) * 2
+    }, { passive: true })
+  }
+  const side = rtl ? -1 : 1
+  return {
+    // index/mix describe the scroll position between two scenes; heroWeight is how visible scene 0 still is.
+    update(index, mix, count, heroWeight) {
+      const current = index + (mix > .5 ? 1 : 0)
+      state.alpha = Math.min(1, Math.max(0, 1 - heroWeight)) * (current >= count - 1 ? 0 : .92)
+      state.tx = side * (.62 + .12 * Math.sin(current * 1.3))
+      state.ty = .1 * Math.sin(current * 1.9 + 1)
+      state.ts = .7 + .28 * ((current * 7) % 3) / 2
+      state.tang = (index + mix) * .9
+      state.k = Math.sin(Math.PI * mix) ** 2
+      if (mix <= 0) state.k = 0
+    }
+  }
+}
+
+function splitWords(heading) {
+  const words = heading.textContent.trim().split(/\s+/)
+  heading.textContent = ''
+  words.forEach((word, i) => {
+    const mask = document.createElement('span')
+    mask.className = 'w'
+    const inner = document.createElement('span')
+    inner.className = 'i'
+    inner.textContent = word
+    mask.append(inner)
+    heading.append(mask)
+    if (i < words.length - 1) heading.append(' ')
+  })
+}
 // Fixed camera for the three MAZR homepages. Keep the original reading mode
 // for reduced motion, printing via the reading link, and short viewports.
 function mountMazrStage() {
@@ -20,6 +201,8 @@ function mountMazrStage() {
     grid-template-columns:1fr 1fr;gap:5vw;padding:12svh 6vw 8svh;overflow:clip;visibility:hidden}
   article{max-height:76svh;overflow:auto;scrollbar-width:thin;padding-block:5px}
   h2,p{margin:0;text-wrap:pretty}
+  .w{display:inline-block;overflow:clip;vertical-align:bottom;padding-block:.08em;margin-block:-.08em}
+  .i{display:inline-block;will-change:transform}
   h2{font-size:clamp(36px,min(5.5vw,9vh),110px);line-height:1;letter-spacing:-.055em;font-weight:650}
   :host([dir=rtl]) h2{letter-spacing:0;line-height:1.35}
   p{font-size:clamp(16px,1.35vw,25px);line-height:1.55;margin-top:1.1em;max-width:49ch}
@@ -63,6 +246,7 @@ function mountMazrStage() {
     const words=element('article',scene)
     element('small',words,label)
     element('h2',words,title)
+    splitWords(words.querySelector('h2'))
     for(const paragraph of description) element('p',words,paragraph)
     if(link) element('a',words,copy(link).replace(/[↗↖]/g,'').trim()+' ↗').href=link.href
     const figure=element('figure',scene)
@@ -129,6 +313,8 @@ function mountMazrStage() {
   grain.style.cssText="position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.1;mix-blend-mode:overlay;"+
     "background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"
   document.body.append(grain)
+  let cinema=null
+  try { cinema=mazrCinema(rtl) } catch (error) { console.error(error) }
   document.head.append(css)
   root.dataset.cinema=''
   let unit,previous=-1,queued=false
@@ -146,6 +332,7 @@ function mountMazrStage() {
       count.dir='ltr'
       bar.style.display=current===last||current===0?'none':'flex'
     }
+    if(cinema) cinema.update(index,mix,frames.length,index===0?1-mix:0)
     frames.forEach((panel,i)=>{
       const weight=i===index?1-mix:i===index+1?mix:0
       if(!weight && panel.style.visibility==='hidden') return
@@ -171,6 +358,12 @@ function mountMazrStage() {
         const visible=i===index?Math.max(0,1-mix*2.4):Math.max(0,mix*2.4-1.4)
         words.style.opacity=String(visible)
         words.style.translate='0 '+((1-visible)*(i>index?1:-1)*3)+'svh'
+        // Headline words rise out of a mask one after another, and leave the same way.
+        const pieces=panel._pieces||(panel._pieces=Array.from(words.querySelectorAll('.i')))
+        pieces.forEach((piece,j)=>{
+          const local=Math.min(1,Math.max(0,visible*2.4-j*.32))
+          piece.style.transform='translateY('+((1-local)*(i>index?1:-1)*108)+'%)'
+        })
       }
     })
   }
