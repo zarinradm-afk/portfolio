@@ -123,6 +123,12 @@ function mountMazrStage() {
   `
   host.dir=root.dir
   main.append(host)
+  // Subtle film grain over the whole stage (fixed, non-interactive, drawn once as an SVG tile).
+  const grain=document.createElement('div')
+  grain.setAttribute('aria-hidden','true')
+  grain.style.cssText="position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.1;mix-blend-mode:overlay;"+
+    "background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"
+  document.body.append(grain)
   document.head.append(css)
   root.dataset.cinema=''
   let unit,previous=-1,queued=false
@@ -158,6 +164,14 @@ function mountMazrStage() {
       const art=panel.querySelector('figure')
       if(art) art.style.transform='perspective(1100px) rotateY('+(offset*38)+'deg) scale('+(1-offset*.32)+')'
       if(i!==0&&i!==last)panel.style.pointerEvents=i===current?'auto':'none'
+      // Text changes in sequence: the outgoing copy leaves first, the incoming copy arrives late,
+      // so two paragraphs are never readable on top of each other.
+      const words=panel.getRootNode()===shadow?panel.querySelector('article'):null
+      if(words){
+        const visible=i===index?Math.max(0,1-mix*2.4):Math.max(0,mix*2.4-1.4)
+        words.style.opacity=String(visible)
+        words.style.translate='0 '+((1-visible)*(i>index?1:-1)*3)+'svh'
+      }
     })
   }
   function measure(){
