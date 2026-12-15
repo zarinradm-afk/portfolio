@@ -141,3 +141,83 @@
   if (document.fonts) document.fonts.ready.then(measure);
   measure();
 })();
+
+/* ---------- Cinematic layer ----------
+   Motion only: the layout, type and colours of every section stay exactly as they are. Everything here is
+   transform/opacity/clip-path, driven by scroll position, and is skipped for visitors who prefer less motion. */
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const q = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const rtl = getComputedStyle(document.documentElement).direction === "rtl";
+  const hero = document.querySelector(".hero-stage");
+  if (!hero) return;
+  const ease = "cubic-bezier(.16,1,.3,1)";
+
+  /* 1. Opening: the four letters rise out of the dark one after another. */
+  q(".hero .wordmark-row > span").forEach((el, i) => {
+    el.animate([{ opacity: 0, filter: "blur(14px)", translate: "0 22%" }, { opacity: 1, filter: "blur(0)", translate: "0 0" }],
+      { duration: 1300, delay: 150 + i * 140, easing: ease, fill: "backwards" });
+  });
+  q(".hero-bottom > *").forEach((el, i) => {
+    el.animate([{ opacity: 0, translate: "0 40px" }, { opacity: 1, translate: "0 0" }],
+      { duration: 1100, delay: 750 + i * 160, easing: ease, fill: "backwards" });
+  });
+
+  /* 2. Camera pull: scrolling out of the hero pushes into the painting while the type lifts away. */
+  const sky = hero.querySelector(".night-sky");
+  const mark = hero.querySelector(".wordmark");
+  const bottom = hero.querySelector(".hero-bottom");
+  const bust = document.querySelector(".structure-stage");
+  const bustImg = bust && bust.querySelector("img");
+  const shots = q(".motion-gallery-track img");
+
+  /* 3. Section headings and cards arrive with a wipe, once, as they enter the screen. */
+  const wipeFrom = rtl ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)";
+  const wipe = q(".structure-copy .kicker, .structure-copy h2, .work-heading h2, .featured-name, .featured-heading > p, .design-decision, .fact-card, .motion-gallery-bar, .process h2, .process .kicker, .about h2, .about .kicker, .contact h2, .contact .kicker");
+  wipe.forEach(el => { el.style.clipPath = wipeFrom; });
+  // Checked on every scroll frame, so an element that is scrolled past or jumped over is never left hidden.
+  let pending = wipe.slice();
+  function reveal(h) {
+    pending = pending.filter(el => {
+      const r = el.getBoundingClientRect();
+      if (r.top > h * 0.9) return true;
+      el.style.clipPath = "";
+      if (r.bottom > 0) {
+        const delay = Math.min(300, Array.from(el.parentElement.children).indexOf(el) * 90);
+        el.animate([{ clipPath: wipeFrom, translate: "0 28px", opacity: 0 }, { clipPath: "inset(0 0 0 0)", translate: "0 0", opacity: 1 }],
+          { duration: 1000, delay, easing: ease, fill: "backwards" });
+      }
+      return false;
+    });
+  }
+  /* 4. Scroll-linked depth. One read per frame, transforms only. */
+  let queued = false;
+  function frame() {
+    queued = false;
+    const h = innerHeight, y = scrollY;
+    const p = clamp(y / h);
+    if (pending.length) reveal(h);
+    if (p < 1.05) {
+      if (sky) sky.style.scale = String(1 + p * 0.14);
+      if (mark) { mark.style.scale = String(1 + p * 0.3); mark.style.opacity = String(1 - p * 0.85); }
+      if (bottom) { bottom.style.translate = "0 " + (-p * 7).toFixed(2) + "vh"; bottom.style.opacity = String(1 - p * 1.25); }
+    }
+    if (bust && bustImg) {
+      const r = bust.getBoundingClientRect();
+      const t = clamp(1 - (r.top + r.height / 2) / (h * 1.1), -0.2, 1.2);
+      bustImg.style.scale = (1.16 - t * 0.14).toFixed(3);
+      bustImg.style.translate = "0 " + ((0.5 - t) * 5).toFixed(2) + "%";
+    }
+  }
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
+  addEventListener("scroll", queue, { passive: true });
+  addEventListener("resize", queue);
+  frame();
+
+  /* 5. A little film grain over everything, fixed and not interactive. */
+  const grain = document.createElement("div");
+  grain.setAttribute("aria-hidden", "true");
+  grain.style.cssText = "position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
+  document.body.append(grain);
+})();
