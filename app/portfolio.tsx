@@ -38,6 +38,7 @@ export function Portfolio({ locale }: { locale: Locale }) {
     <div className="home" id="top" data-portfolio>
       <Script src={(process.env.NEXT_PUBLIC_BASE_PATH || "") + "/scroll.js"} strategy="afterInteractive" />
       <Script src={(process.env.NEXT_PUBLIC_BASE_PATH || "") + "/hero.js"} strategy="afterInteractive" />
+      <Script src={(process.env.NEXT_PUBLIC_BASE_PATH || "") + "/scene.js"} strategy="afterInteractive" />
       <div className="reading-progress" aria-hidden="true" />
       <header className="site-masthead">
         <a className="mark" href="#intro" aria-label="mazr">mazr.</a>
@@ -51,6 +52,7 @@ export function Portfolio({ locale }: { locale: Locale }) {
       <main>
         <section className="hero-stage" id="intro" data-chapter>
           <div className="hero">
+            <canvas className="hero-scene" aria-hidden="true" />
             <div className="wordmark" aria-hidden="true">
               <div className="wordmark-row">{Array.from("MAZR").map(letter => <span key={letter}><b>{letter}</b></span>)}</div>
             </div>

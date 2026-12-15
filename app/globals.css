@@ -1354,3 +1354,44 @@ html[lang="en"] .hero-statement { max-inline-size: 43rem; }
   .home .site-masthead { grid-template-columns: minmax(0, 1fr) auto; }
   .home [data-chapter]:not(#intro), #featured-project { scroll-margin-block-start: 4.5rem; }
 }
+
+/* ===== Cinematic redesign: motion tokens ===== */
+:root {
+  --ease-cinema: cubic-bezier(.2, .7, .2, 1);
+  --ease-in-out-soft: cubic-bezier(.45, 0, .2, 1);
+  --dur-fast: 180ms;
+  --dur-base: 420ms;
+  --dur-slow: 900ms;
+  --dur-scene: 1400ms;
+}
+
+/* ===== Cinematic hero scene (enabled by public/scene.js when WebGL works) ===== */
+.home .hero-scene {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  z-index: -3;
+  display: block;
+  opacity: 0;
+  transition: opacity var(--dur-scene) var(--ease-cinema);
+  pointer-events: none;
+}
+.home .hero.has-scene { background: var(--mazr-night); color: var(--mazr-ice); }
+.home .hero.has-scene .hero-scene { opacity: 1; }
+.home .hero.has-scene::before { background: linear-gradient(transparent 0%, var(--mazr-night) 96%); }
+.home .hero.has-scene :is(.hero-statement, .hero-footer) { color: var(--mazr-ice); }
+.home .hero.has-scene .hero-anchor { color: var(--mazr-lime); }
+.home .hero.has-scene .jump { color: var(--mazr-ice); border-color: color-mix(in srgb, var(--mazr-ice) 55%, transparent); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-stage:has(.hero.has-scene) { height: 260svh; }
+  }
+}
+@media (max-width: 720px) {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-stage:has(.hero.has-scene) { height: 210svh; }
+    }
+  }
+}
